@@ -1,0 +1,42 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+
+# IDE
+.idea/
+.vscode/
+
+# macOS
+.DS_Store
+
+# Logs
+logs/
+*.log
+
+# Runtime storage
+storage/*
+!storage/.gitkeep
+
+# External workspaces
+workspace/*
+!workspace/.gitkeep
+
+# Vector DB
+chroma/
+
+# Environment
+.env
+.env.*
+
+# Test
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build
+dist/
+build/
