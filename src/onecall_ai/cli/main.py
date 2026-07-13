@@ -5,6 +5,7 @@ from rich.console import Console
 from rich.table import Table
 
 from onecall_ai import __version__
+from onecall_ai.cli.analyze import analyze_command
 from onecall_ai.cli.doctor import collect_environment_checks
 from onecall_ai.cli.init import initialize_project
 
@@ -15,6 +16,8 @@ app = typer.Typer(
 )
 
 console = Console()
+
+app.command("analyze")(analyze_command)
 
 
 @app.command()
@@ -63,6 +66,5 @@ def init_command() -> None:
 
 if __name__ == "__main__":
     app()
-
 
 

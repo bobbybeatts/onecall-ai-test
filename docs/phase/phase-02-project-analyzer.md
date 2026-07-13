@@ -503,7 +503,7 @@ feat: add project analyzer command
 
 ## 향후 확장 계획
 
-### Phase 2.1 — Structured Output
+### 후속 확장 — Structured Output
 
 분석 결과를 JSON 파일로 저장한다.
 
