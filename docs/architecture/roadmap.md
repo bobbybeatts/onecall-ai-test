@@ -17,14 +17,30 @@
 - Phase 2.6 — Analyzer Service / `ProjectAnalysis`
 - Phase 2.7 — Java Source Scanner
 - Phase 2.8 — Package Analyzer
+- Phase 2.9 — Semantic Analysis Architecture
+  - 구현 없이 Analyzer V1의 semantic 결과, component dependency와 Memory Bank 경계를 설계했다.
 
 ### 다음 계획
 
-- 다음 Phase — 미확정
-  - 역할 분류, Project Analyzer CLI Polish 또는 Phase 3 연결이 후보이다.
-  - 앞선 결과와 제품 우선순위를 검토한 뒤 사용자가 명칭과 scope를 확정한다.
+- Phase 2.10 — Java Source Facts / Top-Level Type Analyzer
+  - `JavaSourceInfo`와 `PackageAnalysis`를 소비한다.
+  - import, top-level type, annotation과 direct hierarchy fact를 추출한다.
+- Phase 2.11 — Spring Semantic Role Classifier
+  - Controller, Service, Repository, Entity, DTO, Configuration, Exception 역할을 근거와 함께 분류한다.
+- Phase 2.12 — API Endpoint Analyzer
+  - Spring MVC mapping과 handler 정보를 분석한다.
+- Phase 2.13 — Repository and QueryDSL Analyzer
+  - Spring Data/custom Repository와 QueryDSL source evidence를 분석한다.
+- Phase 2.14 — Type Dependency Analyzer
+  - project type 간 import, hierarchy, annotation과 signature dependency를 구성한다.
+- Phase 2.15 — Project Convention Analyzer
+  - package layout, naming과 반복 가능한 source convention을 추출한다.
+- Phase 2.16 — Semantic Analysis Service
+  - semantic component를 조합하고 `SemanticAnalysis`, coverage와 warning을 반환한다.
+- Phase 3.1 — Memory Bank Input Mapper and Renderer
+  - `ProjectAnalysis + SemanticAnalysis`를 versioned input과 deterministic artifact로 변환한다.
 
-Phase 2.8 이후 항목은 상세 설계가 아니다. 전용 문서 없이 구현하거나 Phase를 합치지 않는다.
+위 항목의 책임과 dependency는 `semantic-analysis.md`와 `memory-bank.md`의 architecture 방향이다. exact API, 지원 syntax와 테스트 전략은 각 전용 Phase 문서에서 구현 전에 확정한다. 제품 우선순위와 실제 fixture 결과에 따라 순서를 변경할 때는 roadmap과 dependency를 함께 갱신한다.
 
 ## 장기 단계
 
@@ -40,6 +56,22 @@ Phase 2 Project Analyzer 이후의 제품 방향은 다음과 같다.
 8. Phase 10 — Production Readiness
 
 세부 명칭과 범위는 해당 단계 시작 전에 다시 확인한다.
+
+## Analyzer V1에서 Memory Bank까지
+
+```text
+Phase 2.1~2.8 ProjectAnalysis
+  → Phase 2.10~2.16 SemanticAnalysis
+  → Phase 3.1 MemoryBankInput / Renderer
+  → later RAG Indexing
+  → AI Agent
+```
+
+- `ProjectAnalysis`는 기존 검증·build·source·package 결과를 유지한다.
+- `SemanticAnalysis`는 별도 결과로 type, role, endpoint, repository, dependency와 convention을 제공한다.
+- Memory Bank mapper가 두 결과를 portable structure로 조합한다.
+- RAG와 AI Agent는 analyzer fact, evidence, warning과 coverage를 소비한다.
+- Phase 2.9에서는 위 흐름만 설계하며 기능 코드나 dependency를 추가하지 않는다.
 
 ## 상태 갱신 규칙
 

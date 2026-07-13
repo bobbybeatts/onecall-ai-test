@@ -80,7 +80,18 @@ input path
 
 ## 다음 확장 지점
 
-다음 Phase의 명칭과 scope는 아직 확정되지 않았다. 역할 분류 또는 구조 분석이 승인되면 `JavaSourceInfo`와 `PackageAnalysis`를 소비하고 source discovery와 package parsing을 반복하지 않는다.
+Phase 2.9는 현재 pipeline 뒤의 Semantic Analysis architecture를 설계했다. 구현된 Phase 2.1~2.8 pipeline과 public API는 변경하지 않는다.
+
+```text
+ProjectAnalysis
+  → future Semantic Analysis components
+  → SemanticAnalysis
+
+ProjectAnalysis + SemanticAnalysis
+  → future MemoryBankInput
+```
+
+Phase 2.10 이후 component는 `JavaSourceInfo`와 `PackageAnalysis`를 소비하고 source discovery와 package parsing을 반복하지 않는다. 상세 component dependency, 결과 모델과 parsing 전략은 `docs/architecture/semantic-analysis.md`, Memory Bank 경계는 `docs/architecture/memory-bank.md`를 따른다.
 
 ## 변경 규칙
 

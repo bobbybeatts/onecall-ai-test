@@ -581,6 +581,16 @@ Gradle 및 Maven 멀티 모듈 프로젝트를 분석한다.
 
 상세 범위와 완료 상태는 `phase-02-8-package-analyzer.md`를 따른다.
 
+### Phase 2.9 — Semantic Analysis Architecture
+
+- 기존 `ProjectAnalysis`와 별도의 Semantic Analysis 계층 설계
+- top-level type, 역할, endpoint, Repository/QueryDSL, dependency와 convention 결과 구조
+- partial result, deterministic evidence와 coverage 정책
+- Memory Bank 입력 경계와 Phase 2.10 이후 구현 순서
+- 구현, AST library 선정과 dependency 추가는 제외
+
+상세 범위와 완료 상태는 `phase-02-9-semantic-analysis-architecture.md`, 장기 구조는 `docs/architecture/semantic-analysis.md`와 `docs/architecture/memory-bank.md`를 따른다.
+
 ### 후속 확장 — Architecture Flow
 
 - Controller → Service 연결

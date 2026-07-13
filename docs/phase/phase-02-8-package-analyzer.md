@@ -264,7 +264,9 @@ Package Analyzer의 내부 parsing 또는 경로 정책은 Service가 복제하�
 
 `PackageAnalysis`는 이후 역할 분류, project structure 요약 또는 Memory Bank 입력이 될 수 있다. 후속 Analyzer는 이 결과를 소비하고 package 선언을 다시 parsing하지 않아야 한다.
 
-이번 Phase에서는 역할 모델, import 관계, dependency graph, AST 또는 후속 Phase placeholder를 만들지 않는다. 다음 Phase의 명칭과 scope는 별도 문서와 사용자 승인으로 확정한다.
+Phase 2.9 Semantic Analysis Architecture는 `ProjectAnalysis`와 별도인 Semantic Analysis 계층, Memory Bank 경계와 후속 구현 순서를 설계한다. 상세 방향은 `phase-02-9-semantic-analysis-architecture.md`와 `docs/architecture/semantic-analysis.md`를 따른다.
+
+Phase 2.8 완료 시점에는 역할 모델, import 관계, dependency graph, AST 또는 후속 Phase placeholder를 만들지 않았다.
 
 ---
 
