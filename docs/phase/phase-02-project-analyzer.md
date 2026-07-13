@@ -572,6 +572,15 @@ Gradle 및 Maven 멀티 모듈 프로젝트를 분석한다.
 
 상세 범위와 완료 상태는 `phase-02-7-java-source-scanner.md`를 따른다.
 
+### Phase 2.8 — Package Analyzer
+
+- `JavaSourceInfo.source_files`에서 package 선언 추출
+- default package와 malformed/unreadable source 처리
+- package별 source file grouping과 경로 정합성 warning
+- immutable `PackageAnalysis`와 Analyzer Service 연결
+
+상세 범위와 완료 상태는 `phase-02-8-package-analyzer.md`를 따른다.
+
 ### 후속 확장 — Architecture Flow
 
 - Controller → Service 연결

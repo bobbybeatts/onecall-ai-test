@@ -11,12 +11,17 @@ from onecall_ai.analyzer.models import (
     BuildTool,
     FrameworkInfo,
     FrameworkType,
+    JavaPackageInfo,
+    JavaSourceInfo,
     JavaVersionInfo,
     JavaVersionSource,
+    PackageAnalysis,
     ProjectAnalysis,
     ValidatedProject,
 )
+from onecall_ai.analyzer.package_analyzer import analyze_packages
 from onecall_ai.analyzer.service import analyze_project
+from onecall_ai.analyzer.source_scanner import scan_java_sources
 from onecall_ai.analyzer.validator import validate_project
 
 __all__ = [
@@ -25,15 +30,20 @@ __all__ = [
     "BuildTool",
     "FrameworkInfo",
     "FrameworkType",
+    "JavaPackageInfo",
+    "JavaSourceInfo",
     "JavaVersionInfo",
     "JavaVersionSource",
+    "PackageAnalysis",
     "ProjectAnalysis",
     "ProjectValidationError",
     "ValidatedProject",
+    "analyze_packages",
     "analyze_project",
     "detect_build_tool",
     "detect_framework",
     "detect_java_version",
     "parse_build_metadata",
+    "scan_java_sources",
     "validate_project",
 ]

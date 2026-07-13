@@ -13,8 +13,10 @@ from onecall_ai.analyzer.models import (
     BuildTool,
     FrameworkInfo,
     FrameworkType,
+    JavaSourceInfo,
     JavaVersionInfo,
     JavaVersionSource,
+    PackageAnalysis,
     ProjectAnalysis,
     ValidatedProject,
 )
@@ -34,6 +36,9 @@ def test_analyzes_gradle_project_with_existing_components(tmp_path: Path) -> Non
         ),
         encoding="utf-8",
     )
+    source_file = project_path / "src/main/java/Sample.java"
+    source_file.parent.mkdir(parents=True)
+    source_file.touch()
 
     result = analyze_project(project_path)
 
@@ -48,6 +53,9 @@ def test_analyzes_gradle_project_with_existing_components(tmp_path: Path) -> Non
         version="17",
         source=JavaVersionSource.GRADLE_SOURCE_COMPATIBILITY,
     )
+    assert result.java_sources.source_files == (source_file,)
+    assert result.packages.packages[0].source_files == (source_file,)
+    assert result.packages.packages[0].package_name is None
     assert result.warnings == ()
 
 
@@ -105,6 +113,15 @@ def test_calls_components_once_in_pipeline_order(
         source=JavaVersionSource.GRADLE_SOURCE_COMPATIBILITY,
         warnings=("java warning",),
     )
+    java_sources = JavaSourceInfo(
+        source_roots=(Path("/sample-project/src/main/java"),),
+        source_files=(Path("/sample-project/src/main/java/Sample.java"),),
+        warnings=("source warning",),
+    )
+    packages = PackageAnalysis(
+        packages=(),
+        warnings=("package warning",),
+    )
 
     def validate(path: str | Path) -> ValidatedProject:
         calls.append("validate")
@@ -141,6 +158,18 @@ def test_calls_components_once_in_pipeline_order(
         assert received_build is build
         return java_version
 
+    def scan_sources(received_project: ValidatedProject) -> JavaSourceInfo:
+        calls.append("sources")
+        assert received_project is project
+        return java_sources
+
+    def analyze_source_packages(
+        received_sources: JavaSourceInfo,
+    ) -> PackageAnalysis:
+        calls.append("packages")
+        assert received_sources is java_sources
+        return packages
+
     monkeypatch.setattr("onecall_ai.analyzer.service.validate_project", validate)
     monkeypatch.setattr(
         "onecall_ai.analyzer.service.detect_build_tool",
@@ -158,16 +187,39 @@ def test_calls_components_once_in_pipeline_order(
         "onecall_ai.analyzer.service.detect_java_version",
         detect_project_java_version,
     )
+    monkeypatch.setattr(
+        "onecall_ai.analyzer.service.scan_java_sources",
+        scan_sources,
+    )
+    monkeypatch.setattr(
+        "onecall_ai.analyzer.service.analyze_packages",
+        analyze_source_packages,
+    )
 
     result = analyze_project("input-project")
 
-    assert calls == ["validate", "build", "metadata", "framework", "java"]
+    assert calls == [
+        "validate",
+        "build",
+        "metadata",
+        "framework",
+        "java",
+        "sources",
+        "packages",
+    ]
     assert result.project is project
     assert result.build is build
     assert result.metadata is metadata
     assert result.framework is framework
     assert result.java_version is java_version
-    assert result.warnings == ("build warning", "java warning")
+    assert result.java_sources is java_sources
+    assert result.packages is packages
+    assert result.warnings == (
+        "build warning",
+        "java warning",
+        "source warning",
+        "package warning",
+    )
 
 
 def test_stops_pipeline_when_validation_fails(
@@ -249,6 +301,7 @@ def test_project_analysis_is_immutable() -> None:
         metadata=BuildMetadata(project_name="sample-project"),
         framework=FrameworkInfo(framework=FrameworkType.UNKNOWN),
         java_version=JavaVersionInfo(version=None, source=None),
+        java_sources=JavaSourceInfo(source_roots=(), source_files=()),
     )
 
     with pytest.raises(FrozenInstanceError):

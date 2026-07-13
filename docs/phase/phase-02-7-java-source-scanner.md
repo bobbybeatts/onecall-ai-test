@@ -251,11 +251,11 @@ Scanner warning은 `ProjectAnalysis.warnings`에 포함되므로 기존 Warnings
 
 ---
 
-## 다음 Phase와의 연결
+## Phase 2.8과의 연결
 
-Phase 2.8의 명칭과 scope는 아직 확정되지 않았다. 역할 분류 또는 Package Analyzer가 후속 Phase로 승인되면 `JavaSourceInfo.source_files`를 입력으로 소비하고 filesystem을 다시 탐색하지 않아야 한다.
+Phase 2.8 Package Analyzer는 `JavaSourceInfo.source_files`를 입력으로 소비하고 filesystem을 다시 탐색하지 않는다. package 선언, grouping, 경로 정합성 정책은 `phase-02-8-package-analyzer.md`가 소유한다.
 
-이번 Phase에서는 역할 결과 모델, package 결과 모델, count field 또는 placeholder를 만들지 않는다.
+Phase 2.7 완료 시점에는 역할 결과 모델, package 결과 모델, count field 또는 placeholder를 만들지 않았다.
 
 ---
 

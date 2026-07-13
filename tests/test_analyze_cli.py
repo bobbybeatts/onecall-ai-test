@@ -11,6 +11,7 @@ from onecall_ai.analyzer.models import (
     BuildTool,
     FrameworkInfo,
     FrameworkType,
+    JavaSourceInfo,
     JavaVersionInfo,
     ProjectAnalysis,
     ValidatedProject,
@@ -182,6 +183,7 @@ def test_analyze_cli_renders_analyzer_service_result(
         metadata=BuildMetadata(project_name="service-project"),
         framework=FrameworkInfo(framework=FrameworkType.UNKNOWN),
         java_version=JavaVersionInfo(version=None, source=None),
+        java_sources=JavaSourceInfo(source_roots=(), source_files=()),
         warnings=("service warning",),
     )
 
@@ -200,3 +202,43 @@ def test_analyze_cli_renders_analyzer_service_result(
     assert "Java Version : Unknown" in result.output
     assert "Warnings     : 1" in result.output
     assert "* service warning" in result.output
+
+
+def test_analyze_cli_prints_java_source_scanner_warning(tmp_path: Path) -> None:
+    project = tmp_path / "invalid-source-root-project"
+    project.mkdir()
+    (project / "build.gradle").touch()
+    source_root = project / "src/main/java"
+    source_root.parent.mkdir(parents=True)
+    source_root.touch()
+
+    result = runner.invoke(app, ["analyze", str(project)])
+
+    assert result.exit_code == 0
+    assert "Warnings     : 1" in result.output
+    assert (
+        "* Java source root is not a directory: src/main/java."
+        in result.output
+    )
+
+
+def test_analyze_cli_prints_package_analyzer_warning(tmp_path: Path) -> None:
+    project = tmp_path / "package-warning-project"
+    project.mkdir()
+    (project / "build.gradle").touch()
+    source_file = project / "src/main/java/wrong/Sample.java"
+    source_file.parent.mkdir(parents=True)
+    source_file.write_text(
+        "package com.example; class Sample {}",
+        encoding="utf-8",
+    )
+
+    result = runner.invoke(app, ["analyze", str(project)])
+
+    assert result.exit_code == 0
+    assert "Warnings     : 1" in result.output
+    assert (
+        "* Package path does not match declaration 'com.example': "
+        "wrong/Sample.java."
+        in result.output
+    )

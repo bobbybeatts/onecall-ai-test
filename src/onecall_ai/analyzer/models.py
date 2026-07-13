@@ -58,10 +58,31 @@ class JavaVersionInfo:
 
 
 @dataclass(frozen=True)
+class JavaSourceInfo:
+    source_roots: tuple[Path, ...]
+    source_files: tuple[Path, ...]
+    warnings: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class JavaPackageInfo:
+    package_name: str | None
+    source_files: tuple[Path, ...]
+
+
+@dataclass(frozen=True)
+class PackageAnalysis:
+    packages: tuple[JavaPackageInfo, ...]
+    warnings: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
 class ProjectAnalysis:
     project: ValidatedProject
     build: BuildInfo
     metadata: BuildMetadata
     framework: FrameworkInfo
     java_version: JavaVersionInfo
+    java_sources: JavaSourceInfo
+    packages: PackageAnalysis = PackageAnalysis(packages=())
     warnings: tuple[str, ...] = ()
