@@ -102,10 +102,11 @@ MVP에서는 Spring Boot 여부만 판별한다.
 다음 규칙으로 판별한다.
 
 - `build.gradle` 또는 `build.gradle.kts` → `Gradle`
-- `pom.xml` → `Maven`
+- Gradle build 파일이 없고 `settings.gradle` 또는 `settings.gradle.kts`만 있음 → 경고와 함께 `Gradle`
+- Gradle 관련 파일이 없고 `pom.xml`만 있음 → `Maven`
 - 판별 불가 → `Unknown`
 
-Gradle과 Maven 파일이 모두 존재하면 MVP에서는 `Gradle`을 우선하며, 향후 경고 정보를 추가한다.
+Gradle 관련 파일과 `pom.xml`이 모두 존재하면 MVP에서는 `Gradle`을 우선한다. settings 파일은 있지만 Gradle build 파일이 없으면 경고 정보를 추가한다.
 
 #### Java Version
 
@@ -513,7 +514,7 @@ onecall-ai analyze <project-path> --output analysis.json
 
 향후 Memory Bank Generator가 동일한 분석 모델을 재사용할 수 있도록 한다.
 
-### Phase 2.2 — Multi-module Support
+### 후속 확장 — Multi-module Support
 
 Gradle 및 Maven 멀티 모듈 프로젝트를 분석한다.
 
