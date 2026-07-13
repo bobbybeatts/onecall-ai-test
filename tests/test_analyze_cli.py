@@ -13,7 +13,10 @@ def test_analyze_cli_prints_validation_result(tmp_path: Path) -> None:
     project = tmp_path / "sample-project"
     project.mkdir()
     (project / "build.gradle").touch()
-    (project / "settings.gradle").touch()
+    (project / "settings.gradle").write_text(
+        'rootProject.name = "cli-gradle-project"',
+        encoding="utf-8",
+    )
 
     result = runner.invoke(app, ["analyze", str(project)])
 
@@ -22,30 +25,42 @@ def test_analyze_cli_prints_validation_result(tmp_path: Path) -> None:
     assert f"Project Path : {project.resolve()}" in result.output
     assert "Build Files  : build.gradle, settings.gradle" in result.output
     assert "Build Tool   : Gradle" in result.output
+    assert "Project Name : cli-gradle-project" in result.output
+    assert "Framework    : Unknown" in result.output
     assert "Warnings     : 0" in result.output
 
 
 def test_analyze_cli_prints_maven_build_tool(tmp_path: Path) -> None:
     project = tmp_path / "maven-project"
     project.mkdir()
-    (project / "pom.xml").touch()
+    (project / "pom.xml").write_text(
+        "<project><artifactId>cli-maven-project</artifactId></project>",
+        encoding="utf-8",
+    )
 
     result = runner.invoke(app, ["analyze", str(project)])
 
     assert result.exit_code == 0
     assert "Build Tool   : Maven" in result.output
+    assert "Project Name : cli-maven-project" in result.output
+    assert "Framework    : Unknown" in result.output
     assert "Warnings     : 0" in result.output
 
 
 def test_analyze_cli_prints_settings_only_warning(tmp_path: Path) -> None:
     project = tmp_path / "settings-project"
     project.mkdir()
-    (project / "settings.gradle").touch()
+    (project / "settings.gradle").write_text(
+        'rootProject.name = "cli-settings-project"',
+        encoding="utf-8",
+    )
 
     result = runner.invoke(app, ["analyze", str(project)])
 
     assert result.exit_code == 0
     assert "Build Tool   : Gradle" in result.output
+    assert "Project Name : cli-settings-project" in result.output
+    assert "Framework    : Unknown" in result.output
     assert "Warnings     : 1" in result.output
     assert (
         "* Gradle settings file was found, but no Gradle build file exists."
@@ -65,3 +80,36 @@ def test_analyze_cli_does_not_print_traceback(tmp_path: Path) -> None:
 
     assert result.exit_code != 0
     assert "Traceback" not in result.output
+
+
+def test_analyze_cli_prints_spring_boot_framework(tmp_path: Path) -> None:
+    project = tmp_path / "spring-project"
+    project.mkdir()
+    (project / "build.gradle").write_text(
+        'plugins {\n    id "org.springframework.boot"\n}',
+        encoding="utf-8",
+    )
+
+    result = runner.invoke(app, ["analyze", str(project)])
+
+    assert result.exit_code == 0
+    assert "Framework    : Spring Boot" in result.output
+
+
+def test_analyze_cli_prints_maven_spring_boot_framework(tmp_path: Path) -> None:
+    project = tmp_path / "maven-spring-project"
+    project.mkdir()
+    (project / "pom.xml").write_text(
+        (
+            "<project><artifactId>maven-spring-project</artifactId><parent>"
+            "<groupId>org.springframework.boot</groupId>"
+            "</parent></project>"
+        ),
+        encoding="utf-8",
+    )
+
+    result = runner.invoke(app, ["analyze", str(project)])
+
+    assert result.exit_code == 0
+    assert "Build Tool   : Maven" in result.output
+    assert "Framework    : Spring Boot" in result.output

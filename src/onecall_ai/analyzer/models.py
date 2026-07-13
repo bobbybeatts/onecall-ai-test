@@ -20,3 +20,18 @@ class BuildTool(StrEnum):
 class BuildInfo:
     tool: BuildTool
     warnings: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class BuildMetadata:
+    project_name: str
+
+
+class FrameworkType(StrEnum):
+    SPRING_BOOT = "Spring Boot"
+    UNKNOWN = "Unknown"
+
+
+@dataclass(frozen=True)
+class FrameworkInfo:
+    framework: FrameworkType

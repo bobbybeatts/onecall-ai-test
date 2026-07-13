@@ -524,14 +524,14 @@ Gradle 및 Maven 멀티 모듈 프로젝트를 분석한다.
 - 모듈별 소스 통계
 - 모듈 의존 관계
 
-### Phase 2.3 — Package Analysis
+### 후속 확장 — Package Analysis
 
 - 루트 패키지
 - 패키지별 파일 개수
 - 레이어 구조
 - 도메인별 패키지 구조
 
-### Phase 2.4 — AST Analysis
+### 후속 확장 — AST Analysis
 
 정규식과 파일명 기반 분석을 Java Parser 또는 Tree-sitter 기반 분석으로 확장한다.
 

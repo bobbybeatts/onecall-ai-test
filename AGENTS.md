@@ -45,7 +45,9 @@ Treat this flow as direction, not permission to implement later stages early.
 - Active roadmap area: Phase 2 — Project Analyzer.
 - Completed: Phase 2.1 — Project Validator.
 - Completed: Phase 2.2 — Build Tool Detector.
-- Next: Phase 2.3 — Project Name Detector.
+- Completed: Phase 2.3 — Build Metadata Parser (Project Name).
+- Completed: Phase 2.4 — Framework Detector (Spring Boot MVP).
+- Next: Phase 2.5 scope is not yet confirmed.
 
 Confirm this section against `docs/phase/` before starting a new feature.
 If an older roadmap summary conflicts with a dedicated Phase document or explicit user-approved status, do not reconcile it silently: report the conflict and update only files authorized by the task.
@@ -109,8 +111,10 @@ The currently implemented responsibility flow is:
 ```text
 CLI presentation
     → Project Validator
-    → Build Tool Detector
-    → Result Models
+        ├→ Build Tool Detector → BuildInfo
+        └→ Build Metadata Parser → BuildMetadata
+    → Framework Detector → FrameworkInfo
+    → CLI presentation
 ```
 
 More precisely:
@@ -118,6 +122,8 @@ More precisely:
 - `onecall_ai.cli.analyze` accepts CLI input, calls analyzer functions, and renders output.
 - `onecall_ai.analyzer.validator` normalizes paths, validates project roots, and discovers supported build-file names.
 - `onecall_ai.analyzer.detector` consumes `ValidatedProject` and detects the build tool without rescanning the filesystem.
+- `onecall_ai.analyzer.build_parser` consumes `ValidatedProject` and parses Project Name from validated metadata-file candidates.
+- `onecall_ai.analyzer.framework_detector` consumes the validated project and prior build results to detect Spring Boot from build files.
 - `onecall_ai.analyzer.models` owns immutable analyzer result types.
 - `onecall_ai.analyzer.exceptions` distinguishes expected user validation failures.
 
@@ -289,6 +295,18 @@ Only record lessons verified by completed work.
 - Internal contract violations must not reuse user validation errors.
 - String warnings are sufficient until structured warning metadata is actually needed.
 
+### Phase 2.3 — Build Metadata Parser
+
+- Parser consumes `ValidatedProject` and reads only validated metadata-file candidates.
+- Maven Project Name comes only from the top-level `project/artifactId`, not nested parent or dependency metadata.
+- Missing, unreadable, empty, or malformed metadata falls back deterministically to the project directory name.
+
+### Phase 2.4 — Framework Detector
+
+- Framework detection follows the already selected Build Tool instead of reclassifying mixed projects.
+- Gradle comments and unrelated Maven nesting must not become Spring Boot evidence.
+- Missing or malformed Framework evidence returns `Unknown`; it is not a project validation error.
+
 ## 12. Current Phase
 
 ### Completed
@@ -296,30 +314,12 @@ Only record lessons verified by completed work.
 - Phase 1 — CLI Foundation.
 - Phase 2.1 — Project Validator.
 - Phase 2.2 — Build Tool Detector.
+- Phase 2.3 — Build Metadata Parser (Project Name).
+- Phase 2.4 — Framework Detector (Spring Boot MVP).
 
 ### Next
 
-- Phase 2.3 — Project Name Detector.
-
-Expected Phase 2.3 scope, subject to its own Document First design:
-
-- Gradle `rootProject.name`.
-- Maven top-level `artifactId`.
-- Directory-name fallback.
-- CLI project-name output.
-
-Do not implement the following as part of Phase 2.3 unless its Phase document and the user explicitly change the scope:
-
-- Spring Boot detection.
-- Java version detection.
-- QueryDSL detection.
-- Source-layer scanning.
-- Memory Bank generation.
-- RAG.
-- Ollama or other LLM calls.
-- Code generation.
-
-Keep detailed Phase 2.3 parsing and error policies in its dedicated Phase document, not in this file.
+- Phase 2.5 scope must be confirmed by the user and defined in a dedicated Phase document before implementation.
 
 ## 13. Definition of Done for Any Phase
 
