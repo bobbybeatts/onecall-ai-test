@@ -1,5 +1,7 @@
 # OneCall AI Development Convention
 
+> 이 문서는 프로젝트 철학의 초기 배경을 보존한다. Codex의 현재 운영 절차와 품질 기준은 프로젝트 루트 `AGENTS.md`, 시스템 구조와 roadmap은 `docs/architecture/`를 기준으로 한다. 아래 원칙의 반복 가능한 실행 규칙은 `AGENTS.md`에 통합되어 있다.
+
 ## 목적
 
 OneCall AI Platform은

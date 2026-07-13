@@ -6,6 +6,8 @@
 
 이번 Phase의 핵심 목표는 AI 모델을 사용해 코드를 해석하는 것이 아니라, 이후 Memory Bank와 RAG가 활용할 수 있는 **신뢰 가능한 정적 프로젝트 메타데이터**를 수집하는 것이다.
 
+> 이 문서는 Phase 2의 초기 상위 설계와 전체 MVP 목표를 보존한다. 현재 구현 상태와 세부 Phase 순서는 `docs/architecture/roadmap.md`, 실제 데이터 흐름은 `docs/architecture/analyzer-pipeline.md`, 확정 정책은 Phase 2.1~2.5 전용 문서를 우선한다.
+
 Project Analyzer는 다음 단계의 기반이 된다.
 
 ```text
@@ -581,7 +583,7 @@ memory-bank/
 └── coding-conventions.md
 ```
 
-### Phase 2.6 — Additional Project Types
+### 후속 확장 — Additional Project Types
 
 - Next.js
 - React
