@@ -563,6 +563,15 @@ Gradle 및 Maven 멀티 모듈 프로젝트를 분석한다.
 
 상세 범위와 완료 상태는 `phase-02-6-analyzer-service.md`를 따른다.
 
+### Phase 2.7 — Java Source Scanner
+
+- `src/main/java` source root 탐지
+- Java source file discovery
+- 제외 directory, symlink, unreadable path 처리
+- immutable `JavaSourceInfo`와 Analyzer Service 연결
+
+상세 범위와 완료 상태는 `phase-02-7-java-source-scanner.md`를 따른다.
+
 ### 후속 확장 — Architecture Flow
 
 - Controller → Service 연결

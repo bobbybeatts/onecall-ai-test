@@ -15,14 +15,14 @@ Phase 2.1~2.5에서 구현된 Project Validator, Build Tool Detector, Build Meta
 - `parse_build_metadata()`가 `ValidatedProject`를 소비해 `BuildMetadata`를 반환한다.
 - `detect_framework()`이 선행 결과를 소비해 `FrameworkInfo`를 반환한다.
 - `detect_java_version()`이 `ValidatedProject`와 `BuildInfo`를 소비해 `JavaVersionInfo`를 반환한다.
-- 각 컴포넌트의 상세 탐지, fallback, warning 정책은 Phase 2.1~2.5 문서에서 확정되어 있다.
+- 각 컴포넌트의 상세 탐지, fallback, warning 정책은 Phase 2.1~2.7 문서에서 확정되어 있다.
 
 ---
 
 ## 책임
 
 - 사용자 입력 경로를 Validator에 전달
-- Phase 2.1~2.5 public API를 문서화된 순서로 한 번씩 호출
+- 현재 구현된 Phase 2.1~2.7 public API를 문서화된 순서로 한 번씩 호출
 - 각 단계 결과를 다음 단계에 동일 객체로 전달
 - 기존 결과 객체를 `ProjectAnalysis`로 조합
 - 기존 component warning을 결정론적 순서로 합산
@@ -69,6 +69,7 @@ class ProjectAnalysis:
     metadata: BuildMetadata
     framework: FrameworkInfo
     java_version: JavaVersionInfo
+    java_sources: JavaSourceInfo
     warnings: tuple[str, ...] = ()
 ```
 
@@ -78,9 +79,9 @@ class ProjectAnalysis:
 - 동일한 path, build files, project name 등의 값을 flattened field로 다시 복사하지 않는다.
 - `warnings`는 전체 분석 소비자가 component 내부 구조를 순회하지 않아도 공통 warning을 사용할 수 있게 Service가 합산한 결과이다.
 - 모델과 warning collection은 immutable이다.
-- Phase 2.7 결과 필드를 미리 만들거나 빈 source count placeholder를 추가하지 않는다.
+- Phase 2.7 완료 후 `JavaSourceInfo` 결과 객체를 추가했으며 source count나 역할 placeholder는 추가하지 않는다.
 
-상위 Phase 2 초기 문서의 source count 및 QueryDSL 포함 예시는 전체 MVP의 장기 형태이다. 이번 Phase의 확정 모델은 현재 구현된 Phase 2.1~2.5 결과만 포함한다.
+상위 Phase 2 초기 문서의 source count 및 QueryDSL 포함 예시는 전체 MVP의 장기 형태이다. Phase 2.6의 초기 모델은 Phase 2.1~2.5 결과만 포함했으며, Phase 2.7 완료 후 독립적인 `JavaSourceInfo` 결과를 추가했다. 역할 count와 QueryDSL 결과는 여전히 포함하지 않는다.
 
 ---
 
@@ -93,8 +94,9 @@ Service는 다음 순서를 고정한다.
 3. `parse_build_metadata(project) -> BuildMetadata`
 4. `detect_framework(project, build, metadata) -> FrameworkInfo`
 5. `detect_java_version(project, build) -> JavaVersionInfo`
-6. component warning 합산
-7. `ProjectAnalysis` 반환
+6. `scan_java_sources(project) -> JavaSourceInfo`
+7. component warning 합산
+8. `ProjectAnalysis` 반환
 
 ```text
 path
@@ -103,6 +105,7 @@ path
       → Build Metadata Parser → BuildMetadata
       → Framework Detector → FrameworkInfo
       → Java Version Detector → JavaVersionInfo
+      → Java Source Scanner → JavaSourceInfo
   → ProjectAnalysis
 ```
 
@@ -116,6 +119,7 @@ Service는 각 결과를 다시 계산하지 않고 반환된 객체를 그대�
 
 1. `BuildInfo.warnings`
 2. `JavaVersionInfo.warnings`
+3. `JavaSourceInfo.warnings`
 
 동일한 문자열을 자동 deduplicate하거나 재작성하지 않는다. Service는 기존 컴포넌트의 의미를 해석하지 않고 순서만 보존한다. 향후 다른 결과에 warning이 추가되면 해당 Phase에서 합산 순서를 문서화한다.
 
@@ -151,6 +155,7 @@ Project Path, Build Files, Build Tool, Project Name, Framework, Java Version, Wa
 - Gradle 프로젝트의 전체 Phase 2.1~2.5 결과 조합
 - Maven 프로젝트의 전체 결과 조합
 - Java Version 미탐지 결과 보존
+- Java source discovery 결과 보존
 - component warning 합산과 순서
 - validation 실패 예외 전파
 
@@ -168,7 +173,7 @@ Project Path, Build Files, Build Tool, Project Name, Framework, Java Version, Wa
 - package root public export
 - CLI가 Analyzer Service를 통해 기존 성공 출력을 유지
 - CLI validation 실패의 non-zero exit code와 traceback 미출력 유지
-- 기존 Phase 2.1~2.5 테스트 전체 유지
+- 기존 Phase 2.1~2.6 테스트 전체 유지
 
 테스트는 pytest와 `tmp_path`를 사용하며 실제 사용자 프로젝트나 외부 환경에 의존하지 않는다.
 
@@ -176,9 +181,9 @@ Project Path, Build Files, Build Tool, Project Name, Framework, Java Version, Wa
 
 ## Phase 2.7과의 연결
 
-Phase 2.7 Java Source Scanner는 source root, exclusions, 분류, output model을 별도 문서에서 확정한다. Phase 2.7이 완료되면 Analyzer Service가 Scanner 결과를 orchestration하고 `ProjectAnalysis`가 해당 결과를 포함하도록 명시적으로 확장할 수 있다.
+Phase 2.7 Java Source Scanner의 source root, exclusions, unreadable path와 output model은 `phase-02-7-java-source-scanner.md`에서 확정했다. Analyzer Service는 Scanner를 orchestration하고 `ProjectAnalysis`에 `JavaSourceInfo`를 포함하도록 확장되었다.
 
-이번 Phase에서는 Scanner module, source count, package 정보 또는 placeholder를 만들지 않는다.
+Phase 2.6 완료 시점에는 Scanner module, source count, package 정보 또는 placeholder를 미리 만들지 않았다. Phase 2.7에서도 역할 count와 package 정보는 추가하지 않는다.
 
 ---
 
@@ -194,5 +199,5 @@ Phase 2.7 Java Source Scanner는 source root, exclusions, 분류, output model�
 - [x] Service가 Typer, Rich, Console에 의존하지 않는다.
 - [x] Service와 CLI 테스트가 존재하고 기존 테스트가 유지된다.
 - [x] `ruff check .`, `pytest`, 관련 CLI 수동 검증, `git diff --check`가 통과한다.
-- [x] Java Source Scanner와 Package Analyzer가 구현되지 않는다.
+- [x] Phase 2.6 완료 시점에 Java Source Scanner와 Package Analyzer를 미리 구현하지 않았다.
 - [x] commit과 push가 수행되지 않는다.

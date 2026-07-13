@@ -15,17 +15,15 @@
 - Phase 2.4 — Framework Detector (Spring Boot MVP)
 - Phase 2.5 — Java Version Detector
 - Phase 2.6 — Analyzer Service / `ProjectAnalysis`
+- Phase 2.7 — Java Source Scanner
 
 ### 다음 계획
 
-- Phase 2.7 — Java Source Scanner
-  - 다음 Phase로 계획한다.
-  - source root, exclusions, 분류 범위와 output model은 아직 확정하지 않았다.
 - Phase 2.8 — 미확정
   - Package Analyzer 또는 Analyzer CLI Polish가 후보이다.
   - 앞선 결과와 제품 우선순위를 검토한 뒤 사용자가 명칭과 scope를 확정한다.
 
-Phase 2.7 이후 항목은 순서 계획이며 상세 설계가 아니다. 전용 문서 없이 구현하거나 Phase를 합치지 않는다.
+Phase 2.8 이후 항목은 순서 계획이며 상세 설계가 아니다. 전용 문서 없이 구현하거나 Phase를 합치지 않는다.
 
 ## 장기 단계
 

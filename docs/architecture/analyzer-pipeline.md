@@ -6,7 +6,7 @@
 
 ## 현재 구현 상태
 
-Phase 2.1~2.6에서 구현된 흐름은 다음과 같다.
+Phase 2.1~2.7에서 구현된 흐름은 다음과 같다.
 
 ```text
 CLI
@@ -16,6 +16,7 @@ CLI
       → Build Metadata Parser → BuildMetadata
       → Framework Detector → FrameworkInfo
       → Java Version Detector → JavaVersionInfo
+      → Java Source Scanner → JavaSourceInfo
       → ProjectAnalysis
   → CLI Presentation
 ```
@@ -29,7 +30,8 @@ input path
               ├→ detect_build_tool() ────────→ BuildInfo
               ├→ parse_build_metadata() ─────→ BuildMetadata
               ├→ detect_framework(ValidatedProject, BuildInfo, BuildMetadata)
-              └→ detect_java_version(ValidatedProject, BuildInfo)
+              ├→ detect_java_version(ValidatedProject, BuildInfo)
+              └→ scan_java_sources(ValidatedProject)
         └→ ProjectAnalysis
 ```
 
@@ -44,7 +46,8 @@ input path
 | Build Metadata Parser | `onecall_ai.analyzer.build_parser` | `ValidatedProject` | `BuildMetadata` | 검증된 metadata 후보에서 Project Name 추출 |
 | Framework Detector | `onecall_ai.analyzer.framework_detector` | `ValidatedProject`, `BuildInfo`, `BuildMetadata` | `FrameworkInfo` | 선택된 Build Tool의 build file에서 Framework 판정 |
 | Java Version Detector | `onecall_ai.analyzer.java_version_detector` | `ValidatedProject`, `BuildInfo` | `JavaVersionInfo` | 선택된 Build Tool의 build file에서 Java Version 판정 |
-| Analyzer Service | `onecall_ai.analyzer.service` | 사용자 경로 | `ProjectAnalysis` | Phase 2.1~2.5 호출 orchestration과 warning 합산 |
+| Java Source Scanner | `onecall_ai.analyzer.source_scanner` | `ValidatedProject` | `JavaSourceInfo` | 지원 source root와 Java source file discovery |
+| Analyzer Service | `onecall_ai.analyzer.service` | 사용자 경로 | `ProjectAnalysis` | Phase 2.1~2.7 호출 orchestration과 warning 합산 |
 | CLI Adapter | `onecall_ai.cli.analyze` | CLI argument | terminal output/exit code | analyzer 호출, 사용자 오류 변환, presentation |
 | Domain Models | `onecall_ai.analyzer.models` | 분석 결과 | frozen result models | immutable analyzer 계약 소유 |
 
@@ -56,11 +59,13 @@ input path
 - `docs/phase/phase-02-4-framework-detector.md`
 - `docs/phase/phase-02-5-java-version-detector.md`
 - `docs/phase/phase-02-6-analyzer-service.md`
+- `docs/phase/phase-02-7-java-source-scanner.md`
 
 ## 책임 경계
 
 - Validator 이후 단계는 사용자 경로를 다시 검증하거나 프로젝트 루트를 다시 찾지 않는다.
 - Detector와 Parser는 전달받은 `ValidatedProject`의 후보를 사용하고 전체 filesystem을 재탐색하지 않는다.
+- Scanner는 문서화된 source root만 탐색하고 파일 역할이나 package를 판정하지 않는다.
 - Build Tool을 입력받는 컴포넌트는 Build Tool을 다시 판정하지 않는다.
 - 한 Detector는 다른 Detector의 기술 판정을 복제하지 않는다.
 - Service는 component의 결과를 동일 객체로 조합하고 내부 정책을 복제하지 않는다.
@@ -70,11 +75,7 @@ input path
 
 ## 다음 확장 지점
 
-### Java Source Scanner
-
-계획된 Scanner는 문서화된 source root와 exclusions 안에서 Java 파일을 발견하고 분류·집계한다. path validation, build metadata detection, 전체 orchestration은 수행하지 않는다.
-
-Scanner는 전용 Phase 문서가 승인되고 구현되기 전까지 현재 구현으로 간주하지 않는다.
+Phase 2.8의 명칭과 scope는 아직 확정되지 않았다. 역할 분류 또는 Package Analyzer가 승인되면 `JavaSourceInfo`를 입력으로 소비하고 source filesystem을 다시 탐색하지 않는다.
 
 ## 변경 규칙
 
