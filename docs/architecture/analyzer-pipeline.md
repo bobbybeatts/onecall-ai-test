@@ -6,15 +6,17 @@
 
 ## 현재 구현 상태
 
-Phase 2.1~2.5에서 구현된 CLI 흐름은 다음과 같다.
+Phase 2.1~2.6에서 구현된 흐름은 다음과 같다.
 
 ```text
 CLI
-  → Project Validator → ValidatedProject
-  → Build Tool Detector → BuildInfo
-  → Build Metadata Parser → BuildMetadata
-  → Framework Detector → FrameworkInfo
-  → Java Version Detector → JavaVersionInfo
+  → Analyzer Service
+      → Project Validator → ValidatedProject
+      → Build Tool Detector → BuildInfo
+      → Build Metadata Parser → BuildMetadata
+      → Framework Detector → FrameworkInfo
+      → Java Version Detector → JavaVersionInfo
+      → ProjectAnalysis
   → CLI Presentation
 ```
 
@@ -22,14 +24,16 @@ CLI
 
 ```text
 input path
-  └→ validate_project() ───────────────→ ValidatedProject
-          ├→ detect_build_tool() ──────→ BuildInfo
-          ├→ parse_build_metadata() ───→ BuildMetadata
-          ├→ detect_framework(ValidatedProject, BuildInfo, BuildMetadata)
-          └→ detect_java_version(ValidatedProject, BuildInfo)
+  └→ analyze_project()
+        └→ validate_project() ───────────────→ ValidatedProject
+              ├→ detect_build_tool() ────────→ BuildInfo
+              ├→ parse_build_metadata() ─────→ BuildMetadata
+              ├→ detect_framework(ValidatedProject, BuildInfo, BuildMetadata)
+              └→ detect_java_version(ValidatedProject, BuildInfo)
+        └→ ProjectAnalysis
 ```
 
-현재는 `onecall_ai.cli.analyze`가 이 호출 순서와 warning 표시를 직접 조합한다. Analyzer Service와 최종 `ProjectAnalysis` 모델은 아직 구현되지 않았다.
+`onecall_ai.analyzer.service`가 호출 순서와 warning 합산을 소유한다. `onecall_ai.cli.analyze`는 Service를 한 번 호출하고 `ProjectAnalysis`를 렌더링한다.
 
 ## 구현된 컴포넌트
 
@@ -40,6 +44,7 @@ input path
 | Build Metadata Parser | `onecall_ai.analyzer.build_parser` | `ValidatedProject` | `BuildMetadata` | 검증된 metadata 후보에서 Project Name 추출 |
 | Framework Detector | `onecall_ai.analyzer.framework_detector` | `ValidatedProject`, `BuildInfo`, `BuildMetadata` | `FrameworkInfo` | 선택된 Build Tool의 build file에서 Framework 판정 |
 | Java Version Detector | `onecall_ai.analyzer.java_version_detector` | `ValidatedProject`, `BuildInfo` | `JavaVersionInfo` | 선택된 Build Tool의 build file에서 Java Version 판정 |
+| Analyzer Service | `onecall_ai.analyzer.service` | 사용자 경로 | `ProjectAnalysis` | Phase 2.1~2.5 호출 orchestration과 warning 합산 |
 | CLI Adapter | `onecall_ai.cli.analyze` | CLI argument | terminal output/exit code | analyzer 호출, 사용자 오류 변환, presentation |
 | Domain Models | `onecall_ai.analyzer.models` | 분석 결과 | frozen result models | immutable analyzer 계약 소유 |
 
@@ -50,6 +55,7 @@ input path
 - `docs/phase/phase-02-3-build-metadata-parser.md`
 - `docs/phase/phase-02-4-framework-detector.md`
 - `docs/phase/phase-02-5-java-version-detector.md`
+- `docs/phase/phase-02-6-analyzer-service.md`
 
 ## 책임 경계
 
@@ -57,21 +63,18 @@ input path
 - Detector와 Parser는 전달받은 `ValidatedProject`의 후보를 사용하고 전체 filesystem을 재탐색하지 않는다.
 - Build Tool을 입력받는 컴포넌트는 Build Tool을 다시 판정하지 않는다.
 - 한 Detector는 다른 Detector의 기술 판정을 복제하지 않는다.
+- Service는 component의 결과를 동일 객체로 조합하고 내부 정책을 복제하지 않는다.
 - CLI는 analyzer policy를 소유하지 않는다.
 - 완료된 결과는 immutable model로 반환하고 presentation type을 포함하지 않는다.
 - expected user error와 internal contract violation을 구분한다.
 
 ## 다음 확장 지점
 
-### Analyzer Service / ProjectAnalysis
-
-계획된 Service는 현재 CLI가 수행하는 analyzer 호출 순서를 플랫폼 계층으로 옮기고 결과와 warning을 최종 `ProjectAnalysis`로 조합한다. 기존 Validator, Detector, Parser 정책을 복제하지 않는다.
-
 ### Java Source Scanner
 
 계획된 Scanner는 문서화된 source root와 exclusions 안에서 Java 파일을 발견하고 분류·집계한다. path validation, build metadata detection, 전체 orchestration은 수행하지 않는다.
 
-두 컴포넌트 모두 전용 Phase 문서가 승인되고 구현되기 전까지 현재 구현으로 간주하지 않는다.
+Scanner는 전용 Phase 문서가 승인되고 구현되기 전까지 현재 구현으로 간주하지 않는다.
 
 ## 변경 규칙
 
@@ -82,4 +85,3 @@ input path
 3. 책임 경계 및 회귀 테스트
 4. 이 문서의 현재 pipeline과 component table
 5. `docs/architecture/roadmap.md`의 상태
-

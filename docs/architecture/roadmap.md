@@ -14,20 +14,18 @@
 - Phase 2.3 — Build Metadata Parser (Project Name)
 - Phase 2.4 — Framework Detector (Spring Boot MVP)
 - Phase 2.5 — Java Version Detector
+- Phase 2.6 — Analyzer Service / `ProjectAnalysis`
 
 ### 다음 계획
 
-- Phase 2.6 — Analyzer Service / `ProjectAnalysis`
-  - 다음 Phase 후보로 확정된 명칭이다.
-  - Service orchestration과 최종 result model의 정확한 scope는 전용 Phase 문서에서 구현 전에 확정한다.
 - Phase 2.7 — Java Source Scanner
-  - Phase 2.6 다음 순서로 계획한다.
+  - 다음 Phase로 계획한다.
   - source root, exclusions, 분류 범위와 output model은 아직 확정하지 않았다.
 - Phase 2.8 — 미확정
   - Package Analyzer 또는 Analyzer CLI Polish가 후보이다.
   - 앞선 결과와 제품 우선순위를 검토한 뒤 사용자가 명칭과 scope를 확정한다.
 
-Phase 2.6 이후 항목은 순서 계획이며 상세 설계가 아니다. 전용 문서 없이 구현하거나 Phase를 합치지 않는다.
+Phase 2.7 이후 항목은 순서 계획이며 상세 설계가 아니다. 전용 문서 없이 구현하거나 Phase를 합치지 않는다.
 
 ## 장기 단계
 
@@ -51,4 +49,3 @@ Phase 2 Project Analyzer 이후의 제품 방향은 다음과 같다.
 - 명칭 충돌 시: 명시적으로 승인된 최신 전용 Phase 문서와 사용자 결정을 우선하며 충돌을 보고한다.
 - 완료되지 않은 기능을 현재 pipeline으로 기록하지 않는다.
 - 장기 아이디어는 현재 Phase의 포함 범위로 이동시키지 않는다.
-

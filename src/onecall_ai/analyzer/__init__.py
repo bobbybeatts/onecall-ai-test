@@ -13,8 +13,10 @@ from onecall_ai.analyzer.models import (
     FrameworkType,
     JavaVersionInfo,
     JavaVersionSource,
+    ProjectAnalysis,
     ValidatedProject,
 )
+from onecall_ai.analyzer.service import analyze_project
 from onecall_ai.analyzer.validator import validate_project
 
 __all__ = [
@@ -25,8 +27,10 @@ __all__ = [
     "FrameworkType",
     "JavaVersionInfo",
     "JavaVersionSource",
+    "ProjectAnalysis",
     "ProjectValidationError",
     "ValidatedProject",
+    "analyze_project",
     "detect_build_tool",
     "detect_framework",
     "detect_java_version",

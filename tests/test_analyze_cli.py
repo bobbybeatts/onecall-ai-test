@@ -2,8 +2,19 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
+from onecall_ai.analyzer.models import (
+    BuildInfo,
+    BuildMetadata,
+    BuildTool,
+    FrameworkInfo,
+    FrameworkType,
+    JavaVersionInfo,
+    ProjectAnalysis,
+    ValidatedProject,
+)
 from onecall_ai.cli.main import app
 
 runner = CliRunner()
@@ -156,3 +167,36 @@ def test_analyze_cli_prints_maven_java_version_and_conflict_warning(
     assert "Java Version : 17" in result.output
     assert "Warnings     : 1" in result.output
     assert "Conflicting Java versions were found" in result.output
+
+
+def test_analyze_cli_renders_analyzer_service_result(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[str] = []
+    analysis = ProjectAnalysis(
+        project=ValidatedProject(
+            path=Path("/service-project"),
+            build_files=("build.gradle",),
+        ),
+        build=BuildInfo(tool=BuildTool.GRADLE),
+        metadata=BuildMetadata(project_name="service-project"),
+        framework=FrameworkInfo(framework=FrameworkType.UNKNOWN),
+        java_version=JavaVersionInfo(version=None, source=None),
+        warnings=("service warning",),
+    )
+
+    def analyze(path: str) -> ProjectAnalysis:
+        calls.append(path)
+        return analysis
+
+    monkeypatch.setattr("onecall_ai.cli.analyze.analyze_project", analyze)
+
+    result = runner.invoke(app, ["analyze", "input-project"])
+
+    assert result.exit_code == 0
+    assert calls == ["input-project"]
+    assert "Project Path : /service-project" in result.output
+    assert "Project Name : service-project" in result.output
+    assert "Java Version : Unknown" in result.output
+    assert "Warnings     : 1" in result.output
+    assert "* service warning" in result.output

@@ -55,3 +55,13 @@ class JavaVersionInfo:
     version: str | None
     source: JavaVersionSource | None
     warnings: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class ProjectAnalysis:
+    project: ValidatedProject
+    build: BuildInfo
+    metadata: BuildMetadata
+    framework: FrameworkInfo
+    java_version: JavaVersionInfo
+    warnings: tuple[str, ...] = ()

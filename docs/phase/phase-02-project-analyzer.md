@@ -561,6 +561,8 @@ Gradle 및 Maven 멀티 모듈 프로젝트를 분석한다.
 - 최종 Project Analysis 결과 모델 구성
 - CLI와 재사용 가능한 플랫폼 분석 흐름 분리
 
+상세 범위와 완료 상태는 `phase-02-6-analyzer-service.md`를 따른다.
+
 ### 후속 확장 — Architecture Flow
 
 - Controller → Service 연결
