@@ -120,10 +120,13 @@ Gradle:
 
 Maven:
 
-- `java.version`
 - `maven.compiler.release`
+- `java.version`
 - `maven.compiler.source`
 - `maven.compiler.target`
+- `maven-compiler-plugin`의 `release`, `source`, `target`
+
+Java Version Detector의 상세 범위, 정규화, 충돌 및 warning 정책은 `phase-02-5-java-version-detector.md`를 따른다.
 
 버전을 찾지 못하면 `Unknown`으로 출력한다.
 
@@ -543,7 +546,20 @@ Gradle 및 Maven 멀티 모듈 프로젝트를 분석한다.
 - Controller endpoint
 - Repository interface
 
-### Phase 2.5 — Architecture Flow
+### Phase 2.5 — Java Version Detector
+
+- Gradle toolchain과 source/target compatibility 탐지
+- Maven compiler property와 plugin configuration 탐지
+- Java 버전 정규화, 우선순위 및 충돌 warning
+- 독립적인 `JavaVersionInfo` 결과
+
+### Phase 2.6 — Analyzer Service
+
+- Phase 2.1~2.5 분석 단계 orchestration
+- 최종 Project Analysis 결과 모델 구성
+- CLI와 재사용 가능한 플랫폼 분석 흐름 분리
+
+### 후속 확장 — Architecture Flow
 
 - Controller → Service 연결
 - Service → Repository 연결

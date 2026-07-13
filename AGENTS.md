@@ -47,7 +47,8 @@ Treat this flow as direction, not permission to implement later stages early.
 - Completed: Phase 2.2 — Build Tool Detector.
 - Completed: Phase 2.3 — Build Metadata Parser (Project Name).
 - Completed: Phase 2.4 — Framework Detector (Spring Boot MVP).
-- Next: Phase 2.5 scope is not yet confirmed.
+- Completed: Phase 2.5 — Java Version Detector.
+- Next: Phase 2.6 — Analyzer Service; scope is not yet confirmed.
 
 Confirm this section against `docs/phase/` before starting a new feature.
 If an older roadmap summary conflicts with a dedicated Phase document or explicit user-approved status, do not reconcile it silently: report the conflict and update only files authorized by the task.
@@ -114,6 +115,7 @@ CLI presentation
         ├→ Build Tool Detector → BuildInfo
         └→ Build Metadata Parser → BuildMetadata
     → Framework Detector → FrameworkInfo
+    → Java Version Detector → JavaVersionInfo
     → CLI presentation
 ```
 
@@ -124,6 +126,7 @@ More precisely:
 - `onecall_ai.analyzer.detector` consumes `ValidatedProject` and detects the build tool without rescanning the filesystem.
 - `onecall_ai.analyzer.build_parser` consumes `ValidatedProject` and parses Project Name from validated metadata-file candidates.
 - `onecall_ai.analyzer.framework_detector` consumes the validated project and prior build results to detect Spring Boot from build files.
+- `onecall_ai.analyzer.java_version_detector` consumes the validated project and BuildInfo to detect the configured Java version from the selected build tool's files.
 - `onecall_ai.analyzer.models` owns immutable analyzer result types.
 - `onecall_ai.analyzer.exceptions` distinguishes expected user validation failures.
 
@@ -307,6 +310,13 @@ Only record lessons verified by completed work.
 - Gradle comments and unrelated Maven nesting must not become Spring Boot evidence.
 - Missing or malformed Framework evidence returns `Unknown`; it is not a project validation error.
 
+### Phase 2.5 — Java Version Detector
+
+- Java Version detection follows `BuildInfo.tool` and reads only matching files recorded by `ValidatedProject`.
+- Gradle toolchain and Maven compiler release declarations take precedence over compatibility fallbacks.
+- Literal `1.8` and `VERSION_1_8` normalize to `8`; dynamic expressions remain unsupported.
+- Conflicting declarations return the selected value with a deterministic warning instead of failing analysis.
+
 ## 12. Current Phase
 
 ### Completed
@@ -316,10 +326,11 @@ Only record lessons verified by completed work.
 - Phase 2.2 — Build Tool Detector.
 - Phase 2.3 — Build Metadata Parser (Project Name).
 - Phase 2.4 — Framework Detector (Spring Boot MVP).
+- Phase 2.5 — Java Version Detector.
 
 ### Next
 
-- Phase 2.5 scope must be confirmed by the user and defined in a dedicated Phase document before implementation.
+- Phase 2.6 — Analyzer Service scope must be confirmed and documented before implementation.
 
 ## 13. Definition of Done for Any Phase
 

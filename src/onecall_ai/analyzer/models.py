@@ -35,3 +35,23 @@ class FrameworkType(StrEnum):
 @dataclass(frozen=True)
 class FrameworkInfo:
     framework: FrameworkType
+
+
+class JavaVersionSource(StrEnum):
+    GRADLE_TOOLCHAIN = "Gradle toolchain"
+    GRADLE_SOURCE_COMPATIBILITY = "Gradle sourceCompatibility"
+    GRADLE_TARGET_COMPATIBILITY = "Gradle targetCompatibility"
+    MAVEN_COMPILER_RELEASE = "Maven maven.compiler.release"
+    MAVEN_JAVA_VERSION = "Maven java.version"
+    MAVEN_COMPILER_SOURCE = "Maven maven.compiler.source"
+    MAVEN_COMPILER_TARGET = "Maven maven.compiler.target"
+    MAVEN_PLUGIN_RELEASE = "Maven compiler plugin release"
+    MAVEN_PLUGIN_SOURCE = "Maven compiler plugin source"
+    MAVEN_PLUGIN_TARGET = "Maven compiler plugin target"
+
+
+@dataclass(frozen=True)
+class JavaVersionInfo:
+    version: str | None
+    source: JavaVersionSource | None
+    warnings: tuple[str, ...] = ()

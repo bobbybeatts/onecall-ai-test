@@ -27,6 +27,7 @@ def test_analyze_cli_prints_validation_result(tmp_path: Path) -> None:
     assert "Build Tool   : Gradle" in result.output
     assert "Project Name : cli-gradle-project" in result.output
     assert "Framework    : Unknown" in result.output
+    assert "Java Version : Unknown" in result.output
     assert "Warnings     : 0" in result.output
 
 
@@ -44,6 +45,7 @@ def test_analyze_cli_prints_maven_build_tool(tmp_path: Path) -> None:
     assert "Build Tool   : Maven" in result.output
     assert "Project Name : cli-maven-project" in result.output
     assert "Framework    : Unknown" in result.output
+    assert "Java Version : Unknown" in result.output
     assert "Warnings     : 0" in result.output
 
 
@@ -113,3 +115,44 @@ def test_analyze_cli_prints_maven_spring_boot_framework(tmp_path: Path) -> None:
     assert result.exit_code == 0
     assert "Build Tool   : Maven" in result.output
     assert "Framework    : Spring Boot" in result.output
+
+
+def test_analyze_cli_prints_gradle_java_version(tmp_path: Path) -> None:
+    project = tmp_path / "gradle-java-project"
+    project.mkdir()
+    (project / "build.gradle.kts").write_text(
+        (
+            "java {\n    toolchain {\n"
+            "        languageVersion.set(JavaLanguageVersion.of(21))\n"
+            "    }\n}"
+        ),
+        encoding="utf-8",
+    )
+
+    result = runner.invoke(app, ["analyze", str(project)])
+
+    assert result.exit_code == 0
+    assert "Java Version : 21" in result.output
+
+
+def test_analyze_cli_prints_maven_java_version_and_conflict_warning(
+    tmp_path: Path,
+) -> None:
+    project = tmp_path / "maven-java-project"
+    project.mkdir()
+    (project / "pom.xml").write_text(
+        (
+            "<project><properties>"
+            "<java.version>11</java.version>"
+            "<maven.compiler.release>17</maven.compiler.release>"
+            "</properties></project>"
+        ),
+        encoding="utf-8",
+    )
+
+    result = runner.invoke(app, ["analyze", str(project)])
+
+    assert result.exit_code == 0
+    assert "Java Version : 17" in result.output
+    assert "Warnings     : 1" in result.output
+    assert "Conflicting Java versions were found" in result.output
