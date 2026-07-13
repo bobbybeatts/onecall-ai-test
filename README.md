@@ -73,7 +73,7 @@ AI는 단순한 코드 생성기가 아니라,
 
 - Oracle
 - SQLite (Metadata)
-- Vector DB (Phase 5)
+- Vector DB (Phase 4)
 
 ---
 
@@ -102,43 +102,43 @@ onecall-ai
 
 ## Phase 1
 
-Development Environment
+CLI Foundation
 
 - Environment Standardization
 - Python Environment
 - Ollama
 - Project Bootstrap
+- CLI Commands (`version`, `doctor`, `init`)
 
 ---
 
 ## Phase 2
 
-AI Tool Research
+Project Analyzer
 
-- Continue
-- Aider
-- Goose
-- OpenCode
-- MCP
+- Project Path Validation
+- Spring Boot Detection
+- Gradle / Maven Detection
+- Java Version Detection
+- Controller / Service / Repository / Entity / DTO Counting
+- QueryDSL Detection
+- CLI Result Output
+
+Phase 2 MVP does not include:
+
+- Memory Bank File Generation
+- RAG Indexing
+- Ollama or LLM Calls
+- Code Generation
+- JSON File Output
+- Git Analysis
+- Detailed Multi-module Analysis
 
 ---
 
 ## Phase 3
 
-Project Analyzer
-
-- Spring Boot Analyzer
-- Package Analyzer
-- QueryDSL Analyzer
-- Coding Convention Analyzer
-
----
-
-## Phase 4
-
 Memory Bank
-
-Automatic generation of
 
 - project-overview
 - architecture
@@ -148,7 +148,7 @@ Automatic generation of
 
 ---
 
-## Phase 5
+## Phase 4
 
 RAG
 
@@ -159,13 +159,23 @@ RAG
 
 ---
 
+## Phase 5
+
+Project Style Learning
+
+- Package Patterns
+- Coding Conventions
+- Spring Boot Patterns
+- QueryDSL Patterns
+
+---
+
 ## Phase 6
 
 AI Agent
 
 - Planning
 - Search
-- Code Generation
 - Refactoring
 - Review
 
@@ -173,11 +183,38 @@ AI Agent
 
 ## Phase 7
 
-IDE Integration
+Code Generation
 
-- IntelliJ
-- MCP
-- CLI
+- Convention-aware Code Generation
+- Human Approval Before Changes
+
+---
+
+## Phase 8
+
+MCP Server
+
+- Analyzer Service Integration
+- Tool-independent AI Integration
+
+---
+
+## Phase 9
+
+IntelliJ Plugin
+
+- IDE Integration
+- Project Analysis Access
+
+---
+
+## Phase 10
+
+Production Ready
+
+- Stability
+- Security
+- Distribution
 
 ---
 
@@ -196,13 +233,16 @@ IDE Integration
 
 | Phase | Status |
 |--------|--------|
-| Phase 1 | 🚧 In Progress |
+| Phase 1 | ✅ Completed |
 | Phase 2 | ⏳ Planned |
 | Phase 3 | ⏳ Planned |
 | Phase 4 | ⏳ Planned |
 | Phase 5 | ⏳ Planned |
 | Phase 6 | ⏳ Planned |
 | Phase 7 | ⏳ Planned |
+| Phase 8 | ⏳ Planned |
+| Phase 9 | ⏳ Planned |
+| Phase 10 | ⏳ Planned |
 
 ---
 
