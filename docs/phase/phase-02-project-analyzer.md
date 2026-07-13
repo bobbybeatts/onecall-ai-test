@@ -591,6 +591,17 @@ Gradle 및 Maven 멀티 모듈 프로젝트를 분석한다.
 
 상세 범위와 완료 상태는 `phase-02-9-semantic-analysis-architecture.md`, 장기 구조는 `docs/architecture/semantic-analysis.md`와 `docs/architecture/memory-bank.md`를 따른다.
 
+### Phase 2.10 — Java Source Facts / Top-Level Type Analyzer
+
+- `JavaSourceInfo`와 `PackageAnalysis`를 입력으로 소비
+- class, interface, enum, record, annotation type의 top-level 선언 추출
+- import, top-level annotation, modifier, source path와 line provenance 보존
+- file별 `Analyzed`, `Partial`, `Skipped` 상태와 warning
+- lexical masking과 depth tracking, 외부 AST dependency 제외
+- 기존 `ProjectAnalysis`와 Analyzer Service 미변경
+
+상세 범위와 완료 상태는 `phase-02-10-java-source-facts.md`를 따른다.
+
 ### 후속 확장 — Architecture Flow
 
 - Controller → Service 연결

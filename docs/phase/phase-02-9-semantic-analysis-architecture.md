@@ -172,19 +172,19 @@ ProjectAnalysis + SemanticAnalysis
 
 ## Parsing 전략 결정
 
-Phase 2.10 구현 전에 대표 fixture로 narrow lexical analysis의 적합성과 AST 필요성을 검토한다. 외부 AST dependency의 도입 여부는 그 Phase의 별도 결정으로 남긴다.
+Phase 2.10은 대표 fixture로 narrow lexical analysis의 적합성과 AST 필요성을 검토했고, 승인된 top-level 범위에는 lexical 방식이 충분하다고 결정했다.
 
 - regex는 제한된 단일 선언이나 후보 탐색 보조에만 사용한다.
 - lexical analysis는 dependency 없는 비교 기준으로 comment/literal masking, token과 balanced delimiter를 이용해 top-level 경계를 보존한다.
 - AST 방식은 nested grammar, generic type, method/annotation expression 정확도가 실제 요구사항에서 lexical 방식을 초과할 때 별도 Phase/ADR에서 평가한다.
 
-Phase 2.9는 어느 방식을 Phase 2.10 구현에 채택할지 확정하지 않는다. AST library의 제품, version 또는 도입 여부는 fixture, 정확도와 유지보수 비용을 확인한 별도 결정이어야 한다. 비교와 도입 gate는 `semantic-analysis.md`를 따른다.
+Phase 2.10에서는 외부 AST dependency를 추가하지 않았다. 후속 Phase의 fixture가 lexical 범위를 넘으면 AST library의 제품, version 또는 도입 여부를 별도 결정해야 한다. 비교와 도입 gate는 `semantic-analysis.md`를 따른다.
 
 ---
 
 ## Phase 2.10 이후 권장 순서
 
-1. Phase 2.10 — Java Source Facts / Top-Level Type Analyzer
+1. Phase 2.10 — Java Source Facts / Top-Level Type Analyzer — 완료
 2. Phase 2.11 — Spring Semantic Role Classifier
 3. Phase 2.12 — API Endpoint Analyzer
 4. Phase 2.13 — Repository and QueryDSL Analyzer

@@ -107,8 +107,7 @@ ProjectAnalysis (implemented baseline)
   ├→ Java Source Facts
   │    ├→ Top-level Types
   │    ├→ Imports
-  │    ├→ Type Annotations
-  │    └→ Direct Type Hierarchy
+  │    └→ Type Annotations
   │
   ├→ Role Analysis
   ├→ Endpoint Analysis
@@ -162,53 +161,45 @@ ProjectAnalysis + SemanticAnalysis
 
 ---
 
-## 5. 권장 결과 모델
+## 5. 결과 모델
 
-아래 모델은 책임과 데이터 방향을 보여주는 권장안이다. 실제 enum과 field는 각 구현 Phase에서 fixture를 통해 확정한다.
+Phase 2.10에서 구현된 Source Facts의 핵심 구조는 다음과 같다. exact enum과 field는 `phase-02-10-java-source-facts.md`를 따른다.
 
 ```python
 @dataclass(frozen=True)
-class SourceReference:
-    path: Path
-    start_line: int | None
-    end_line: int | None
-
-
-@dataclass(frozen=True)
-class ImportInfo:
+class JavaImportInfo:
     name: str
     is_static: bool
     is_wildcard: bool
-    source: SourceReference
+    declaration_line: int
 
 
 @dataclass(frozen=True)
-class AnnotationInfo:
+class JavaAnnotationInfo:
     name: str
-    qualified_name: str | None
-    arguments: tuple[AnnotationArgument, ...]
-    source: SourceReference
+    declaration_line: int
 
 
 @dataclass(frozen=True)
 class JavaTopLevelTypeInfo:
+    name: str
     qualified_name: str
-    simple_name: str
-    package_name: str | None
     kind: JavaTypeKind
-    modifiers: tuple[str, ...]
-    annotations: tuple[AnnotationInfo, ...]
-    extends_types: tuple[str, ...]
-    implements_types: tuple[str, ...]
-    source: SourceReference
+    package_name: str | None
+    source_file: Path
+    declaration_line: int
+    modifiers: tuple[JavaTypeModifier, ...]
+    annotations: tuple[JavaAnnotationInfo, ...]
 
 
 @dataclass(frozen=True)
 class JavaFileFacts:
     source_file: Path
     package_name: str | None
-    imports: tuple[ImportInfo, ...]
+    imports: tuple[JavaImportInfo, ...]
     top_level_types: tuple[JavaTopLevelTypeInfo, ...]
+    status: JavaFileAnalysisStatus
+    warnings: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -217,12 +208,24 @@ class JavaSourceFacts:
     warnings: tuple[str, ...] = ()
 ```
 
+Phase 2.10은 inheritance, member와 annotation argument를 모델에 넣지 않는다. 해당 fact가 승인되는 후속 Phase에서 독립 결과로 추가하며 placeholder를 만들지 않는다.
+
+향후 role, endpoint와 dependency evidence가 공통 source range를 요구하면 다음과 같은 `SourceReference`를 해당 Phase에서 검토한다.
+
+```python
+@dataclass(frozen=True)
+class SourceReference:
+    path: Path
+    start_line: int | None
+    end_line: int | None
+```
+
 ### Identity와 provenance
 
 - project type의 기본 ID는 fully qualified name이다.
 - default package type은 simple name을 ID로 사용하되 default-package 상태를 별도로 보존한다.
 - method ID가 필요해지면 `qualified.type#method(parameter-types)`처럼 결정론적 signature를 사용한다.
-- `SourceReference.path`는 analyzer 내부에서는 `Path`, Memory Bank 경계에서는 project-relative POSIX 문자열로 변환한다.
+- Phase 2.10의 `source_file`은 analyzer 내부 `Path`이며 Memory Bank 경계에서 project-relative POSIX 문자열로 변환한다.
 - line/span을 확정할 수 없으면 `None`으로 두며 추측하지 않는다.
 
 ### Role 결과
@@ -423,13 +426,13 @@ class SemanticAnalysis:
 
 입력:
 
-- `ProjectAnalysis.java_sources`
-- `ProjectAnalysis.packages`
+- `JavaSourceInfo`
+- `PackageAnalysis`
 
 책임:
 
 - Package Analysis의 file-package mapping 재사용
-- import, top-level type, modifier, annotation과 direct hierarchy fact 추출
+- import, top-level type, modifier와 annotation fact 추출
 - type index와 source reference 생성
 
 비책임:
@@ -449,7 +452,7 @@ class SemanticAnalysis:
 
 책임:
 
-- annotation, hierarchy, package/name evidence를 역할별로 평가
+- annotation, modifier, type kind와 package/name evidence를 역할별로 평가
 - evidence와 strength를 보존
 - 여러 역할과 충돌을 결정론적으로 반환
 
@@ -461,11 +464,11 @@ Framework가 `Unknown`이어도 Spring annotation fact가 명확하면 분석할
 |---|---|---|
 | Controller | `@RestController`, `@Controller` | controller package/name |
 | Service | `@Service` | service/usecase package/name |
-| Repository | `@Repository`, Spring Data supertype | repository package/name |
+| Repository | `@Repository` | repository package/name |
 | Entity | `@Entity`, `@MappedSuperclass`, `@Embeddable` | entity/domain package/name |
 | DTO | record/data carrier shape when supported | dto/request/response package/name |
 | Configuration | `@Configuration`, `@ConfigurationProperties` | config package/name |
-| Exception | Throwable hierarchy, advice/handler evidence | exception suffix/package |
+| Exception | 확인 가능한 exception annotation evidence | exception suffix/package |
 
 구체적인 annotation resolution과 role precedence는 Phase 2.11에서 확정한다.
 
@@ -532,7 +535,7 @@ ProjectAnalysis
        ├─ Role Analysis ──────┬─ Endpoints    │
        │                      └─ Repositories │
        │                                      │
-       ├─ Imports/Hierarchy ───── Dependencies┤
+       ├─ Imports ─────────────────── Dependencies┤
        │                                      │
        └─ all stable facts ────── Conventions│
                                               │
@@ -637,7 +640,7 @@ evidence가 없는 상태와 분석 실패를 구분한다. 분석이 완전하�
 
 ### Dependency-free 비교 기준
 
-Phase 2.10 설계 시 먼저 검증할 dependency-free baseline은 Python 표준 기능과 작은 lexical utility이다.
+Phase 2.10 fixture는 Python 표준 기능과 작은 lexical utility가 승인된 top-level 범위에 충분함을 확인했다.
 
 - comment, string, character, text block masking
 - token boundary
@@ -673,13 +676,13 @@ Phase 2.9에서는 lexical 또는 AST 채택, library 후보, version과 depende
 
 ## 11. Phase 2.10 이후 권장 구현 순서
 
-### Phase 2.10 — Java Source Facts / Top-Level Type Analyzer
+### Phase 2.10 — Java Source Facts / Top-Level Type Analyzer — 완료
 
 - 대표 Java fixture로 regex/lexical/AST 접근의 적합성을 확인하고 parsing 방식 결정
 - `JavaSourceInfo`와 `PackageAnalysis` 소비
-- import, top-level type kind/name/modifier, type annotation, direct hierarchy fact
+- import, top-level type kind/name/modifier와 type annotation fact
 - stable type ID와 source reference
-- lexical utility의 최소 범위
+- lexical masking, token과 brace/parenthesis depth의 최소 범위
 - 역할, endpoint, repository 판정 제외
 
 ### Phase 2.11 — Spring Semantic Role Classifier

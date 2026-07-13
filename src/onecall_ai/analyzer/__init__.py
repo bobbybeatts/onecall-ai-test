@@ -4,6 +4,7 @@ from onecall_ai.analyzer.build_parser import parse_build_metadata
 from onecall_ai.analyzer.detector import detect_build_tool
 from onecall_ai.analyzer.exceptions import ProjectValidationError
 from onecall_ai.analyzer.framework_detector import detect_framework
+from onecall_ai.analyzer.java_source_facts import analyze_java_source_facts
 from onecall_ai.analyzer.java_version_detector import detect_java_version
 from onecall_ai.analyzer.models import (
     BuildInfo,
@@ -11,8 +12,16 @@ from onecall_ai.analyzer.models import (
     BuildTool,
     FrameworkInfo,
     FrameworkType,
+    JavaAnnotationInfo,
+    JavaFileAnalysisStatus,
+    JavaFileFacts,
+    JavaImportInfo,
     JavaPackageInfo,
+    JavaSourceFacts,
     JavaSourceInfo,
+    JavaTopLevelTypeInfo,
+    JavaTypeKind,
+    JavaTypeModifier,
     JavaVersionInfo,
     JavaVersionSource,
     PackageAnalysis,
@@ -30,14 +39,23 @@ __all__ = [
     "BuildTool",
     "FrameworkInfo",
     "FrameworkType",
+    "JavaAnnotationInfo",
+    "JavaFileAnalysisStatus",
+    "JavaFileFacts",
+    "JavaImportInfo",
     "JavaPackageInfo",
+    "JavaSourceFacts",
     "JavaSourceInfo",
+    "JavaTopLevelTypeInfo",
+    "JavaTypeKind",
+    "JavaTypeModifier",
     "JavaVersionInfo",
     "JavaVersionSource",
     "PackageAnalysis",
     "ProjectAnalysis",
     "ProjectValidationError",
     "ValidatedProject",
+    "analyze_java_source_facts",
     "analyze_packages",
     "analyze_project",
     "detect_build_tool",

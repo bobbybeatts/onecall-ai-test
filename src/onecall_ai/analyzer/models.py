@@ -76,6 +76,71 @@ class PackageAnalysis:
     warnings: tuple[str, ...] = ()
 
 
+class JavaTypeKind(StrEnum):
+    CLASS = "Class"
+    INTERFACE = "Interface"
+    ENUM = "Enum"
+    RECORD = "Record"
+    ANNOTATION = "Annotation"
+
+
+class JavaTypeModifier(StrEnum):
+    PUBLIC = "public"
+    ABSTRACT = "abstract"
+    FINAL = "final"
+    SEALED = "sealed"
+    NON_SEALED = "non-sealed"
+    STRICTFP = "strictfp"
+
+
+class JavaFileAnalysisStatus(StrEnum):
+    ANALYZED = "Analyzed"
+    PARTIAL = "Partial"
+    SKIPPED = "Skipped"
+
+
+@dataclass(frozen=True)
+class JavaImportInfo:
+    name: str
+    is_static: bool
+    is_wildcard: bool
+    declaration_line: int
+
+
+@dataclass(frozen=True)
+class JavaAnnotationInfo:
+    name: str
+    declaration_line: int
+
+
+@dataclass(frozen=True)
+class JavaTopLevelTypeInfo:
+    name: str
+    qualified_name: str
+    kind: JavaTypeKind
+    package_name: str | None
+    source_file: Path
+    declaration_line: int
+    modifiers: tuple[JavaTypeModifier, ...] = ()
+    annotations: tuple[JavaAnnotationInfo, ...] = ()
+
+
+@dataclass(frozen=True)
+class JavaFileFacts:
+    source_file: Path
+    package_name: str | None
+    imports: tuple[JavaImportInfo, ...]
+    top_level_types: tuple[JavaTopLevelTypeInfo, ...]
+    status: JavaFileAnalysisStatus
+    warnings: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class JavaSourceFacts:
+    files: tuple[JavaFileFacts, ...]
+    warnings: tuple[str, ...] = ()
+
+
 @dataclass(frozen=True)
 class ProjectAnalysis:
     project: ValidatedProject

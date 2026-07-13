@@ -19,12 +19,12 @@
 - Phase 2.8 — Package Analyzer
 - Phase 2.9 — Semantic Analysis Architecture
   - 구현 없이 Analyzer V1의 semantic 결과, component dependency와 Memory Bank 경계를 설계했다.
+- Phase 2.10 — Java Source Facts / Top-Level Type Analyzer
+  - `JavaSourceInfo`와 `PackageAnalysis`에서 import, top-level type, modifier와 annotation fact를 추출한다.
+  - lexical masking과 depth tracking으로 deterministic provenance와 file status를 반환한다.
 
 ### 다음 계획
 
-- Phase 2.10 — Java Source Facts / Top-Level Type Analyzer
-  - `JavaSourceInfo`와 `PackageAnalysis`를 소비한다.
-  - import, top-level type, annotation과 direct hierarchy fact를 추출한다.
 - Phase 2.11 — Spring Semantic Role Classifier
   - Controller, Service, Repository, Entity, DTO, Configuration, Exception 역할을 근거와 함께 분류한다.
 - Phase 2.12 — API Endpoint Analyzer
@@ -32,7 +32,7 @@
 - Phase 2.13 — Repository and QueryDSL Analyzer
   - Spring Data/custom Repository와 QueryDSL source evidence를 분석한다.
 - Phase 2.14 — Type Dependency Analyzer
-  - project type 간 import, hierarchy, annotation과 signature dependency를 구성한다.
+  - project type 간 import와 후속 Phase에서 승인된 hierarchy, annotation, signature dependency를 구성한다.
 - Phase 2.15 — Project Convention Analyzer
   - package layout, naming과 반복 가능한 source convention을 추출한다.
 - Phase 2.16 — Semantic Analysis Service
@@ -61,7 +61,8 @@ Phase 2 Project Analyzer 이후의 제품 방향은 다음과 같다.
 
 ```text
 Phase 2.1~2.8 ProjectAnalysis
-  → Phase 2.10~2.16 SemanticAnalysis
+  → Phase 2.10 JavaSourceFacts
+  → Phase 2.11~2.16 SemanticAnalysis
   → Phase 3.1 MemoryBankInput / Renderer
   → later RAG Indexing
   → AI Agent

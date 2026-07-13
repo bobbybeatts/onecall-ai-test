@@ -6,7 +6,7 @@
 
 ## 현재 구현 상태
 
-Phase 2.1~2.8에서 구현된 흐름은 다음과 같다.
+Phase 2.1~2.8의 Service pipeline은 다음과 같다.
 
 ```text
 CLI
@@ -39,6 +39,14 @@ input path
 
 `onecall_ai.analyzer.service`가 호출 순서와 warning 합산을 소유한다. `onecall_ai.cli.analyze`는 Service를 한 번 호출하고 `ProjectAnalysis`를 렌더링한다.
 
+Phase 2.10은 기존 Service와 `ProjectAnalysis`를 변경하지 않는 독립적인 Semantic Analysis component이다.
+
+```text
+JavaSourceInfo + PackageAnalysis
+  → Java Source Facts Analyzer
+  → JavaSourceFacts
+```
+
 ## 구현된 컴포넌트
 
 | Component | Module | Input | Output | 책임 |
@@ -50,6 +58,7 @@ input path
 | Java Version Detector | `onecall_ai.analyzer.java_version_detector` | `ValidatedProject`, `BuildInfo` | `JavaVersionInfo` | 선택된 Build Tool의 build file에서 Java Version 판정 |
 | Java Source Scanner | `onecall_ai.analyzer.source_scanner` | `ValidatedProject` | `JavaSourceInfo` | 지원 source root와 Java source file discovery |
 | Package Analyzer | `onecall_ai.analyzer.package_analyzer` | `JavaSourceInfo` | `PackageAnalysis` | package 선언 추출, package별 source file grouping과 경로 정합성 확인 |
+| Java Source Facts Analyzer | `onecall_ai.analyzer.java_source_facts` | `JavaSourceInfo`, `PackageAnalysis` | `JavaSourceFacts` | import와 top-level type의 객관적 lexical fact 및 provenance 추출 |
 | Analyzer Service | `onecall_ai.analyzer.service` | 사용자 경로 | `ProjectAnalysis` | Phase 2.1~2.8 호출 orchestration과 warning 합산 |
 | CLI Adapter | `onecall_ai.cli.analyze` | CLI argument | terminal output/exit code | analyzer 호출, 사용자 오류 변환, presentation |
 | Domain Models | `onecall_ai.analyzer.models` | 분석 결과 | frozen result models | immutable analyzer 계약 소유 |
@@ -64,6 +73,8 @@ input path
 - `docs/phase/phase-02-6-analyzer-service.md`
 - `docs/phase/phase-02-7-java-source-scanner.md`
 - `docs/phase/phase-02-8-package-analyzer.md`
+- `docs/phase/phase-02-9-semantic-analysis-architecture.md`
+- `docs/phase/phase-02-10-java-source-facts.md`
 
 ## 책임 경계
 
@@ -71,6 +82,7 @@ input path
 - Detector와 Parser는 전달받은 `ValidatedProject`의 후보를 사용하고 전체 filesystem을 재탐색하지 않는다.
 - Scanner는 문서화된 source root만 탐색하고 파일 역할이나 package를 판정하지 않는다.
 - Package Analyzer는 `JavaSourceInfo.source_files`만 읽고 source root나 file을 다시 탐색하지 않는다.
+- Java Source Facts Analyzer는 Scanner와 Package 결과를 소비하고 package parsing, 역할 분류와 nested/member 분석을 수행하지 않는다.
 - Build Tool을 입력받는 컴포넌트는 Build Tool을 다시 판정하지 않는다.
 - 한 Detector는 다른 Detector의 기술 판정을 복제하지 않는다.
 - Service는 component의 결과를 동일 객체로 조합하고 내부 정책을 복제하지 않는다.
@@ -80,10 +92,10 @@ input path
 
 ## 다음 확장 지점
 
-Phase 2.9는 현재 pipeline 뒤의 Semantic Analysis architecture를 설계했다. 구현된 Phase 2.1~2.8 pipeline과 public API는 변경하지 않는다.
+Phase 2.9는 현재 pipeline 뒤의 Semantic Analysis architecture를 설계했고 Phase 2.10은 첫 독립 component인 `JavaSourceFacts`를 구현했다. Phase 2.1~2.8 Service pipeline과 public API는 변경하지 않는다.
 
 ```text
-ProjectAnalysis
+ProjectAnalysis + JavaSourceFacts
   → future Semantic Analysis components
   → SemanticAnalysis
 
@@ -91,7 +103,7 @@ ProjectAnalysis + SemanticAnalysis
   → future MemoryBankInput
 ```
 
-Phase 2.10 이후 component는 `JavaSourceInfo`와 `PackageAnalysis`를 소비하고 source discovery와 package parsing을 반복하지 않는다. 상세 component dependency, 결과 모델과 parsing 전략은 `docs/architecture/semantic-analysis.md`, Memory Bank 경계는 `docs/architecture/memory-bank.md`를 따른다.
+Phase 2.11 이후 component는 `JavaSourceFacts`와 필요한 선행 결과를 소비하고 source discovery, package parsing과 top-level fact extraction을 반복하지 않는다. 상세 component dependency와 결과 모델은 `docs/architecture/semantic-analysis.md`, Memory Bank 경계는 `docs/architecture/memory-bank.md`를 따른다.
 
 ## 변경 규칙
 
