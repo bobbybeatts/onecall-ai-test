@@ -243,6 +243,96 @@ class EndpointAnalysis:
     warnings: tuple[str, ...] = ()
 
 
+class RepositoryCategory(StrEnum):
+    SPRING_DATA = "Spring Data Repository"
+    CUSTOM_INTERFACE = "Custom Repository Interface"
+    IMPLEMENTATION = "Repository Implementation"
+    UNKNOWN = "Unknown Repository-like Type"
+
+
+class RepositoryEvidenceKind(StrEnum):
+    SPRING_DATA_INHERITANCE = "Spring Data inheritance"
+    CUSTOM_INHERITANCE = "Custom repository inheritance"
+    REPOSITORY_ANNOTATION = "Repository annotation"
+    ROLE_ANALYSIS = "Role analysis"
+    TYPE_NAME = "Repository type name"
+    IMPLEMENTATION_NAME = "Repository implementation name"
+
+
+class QueryDslEvidenceKind(StrEnum):
+    PREDICATE_EXECUTOR = "QuerydslPredicateExecutor inheritance"
+    REPOSITORY_SUPPORT = "QuerydslRepositorySupport inheritance"
+    Q_TYPE_IMPORT = "QueryDSL Q-type import"
+    Q_TYPE_USAGE = "QueryDSL Q-type usage"
+    JPA_QUERY_FACTORY_IMPORT = "JPAQueryFactory import"
+    JPA_QUERY_FACTORY_USAGE = "JPAQueryFactory usage"
+
+
+class QueryDslStatus(StrEnum):
+    DETECTED = "Detected"
+    NOT_DETECTED = "Not detected"
+    UNKNOWN = "Unknown"
+
+
+class RepositoryRelationKind(StrEnum):
+    DIRECT_IMPLEMENTATION = "Direct implementation"
+    NAMING_CONVENTION = "Implementation naming convention"
+
+
+@dataclass(frozen=True)
+class RepositoryEvidence:
+    kind: RepositoryEvidenceKind
+    value: str
+    source_file: Path
+    declaration_line: int
+
+
+@dataclass(frozen=True)
+class QueryDslEvidence:
+    kind: QueryDslEvidenceKind
+    value: str
+    declaring_type_id: str
+    source_file: Path
+    declaration_line: int
+
+
+@dataclass(frozen=True)
+class RepositoryTypeInfo:
+    type_id: str
+    category: RepositoryCategory
+    domain_type: str | None
+    id_type: str | None
+    source_file: Path
+    declaration_line: int
+    evidence: tuple[RepositoryEvidence, ...]
+    role_evidence: tuple[RoleEvidence, ...]
+    querydsl_evidence: tuple[QueryDslEvidence, ...]
+
+
+@dataclass(frozen=True)
+class RepositoryRelation:
+    relation_id: str
+    interface_type_id: str
+    implementation_type_id: str
+    kinds: tuple[RepositoryRelationKind, ...]
+    source_file: Path
+    declaration_line: int
+
+
+@dataclass(frozen=True)
+class QueryDslInfo:
+    status: QueryDslStatus
+    evidence: tuple[QueryDslEvidence, ...]
+
+
+@dataclass(frozen=True)
+class RepositoryAnalysis:
+    repositories: tuple[RepositoryTypeInfo, ...]
+    relations: tuple[RepositoryRelation, ...]
+    querydsl: QueryDslInfo
+    warnings: tuple[str, ...] = ()
+
+
 @dataclass(frozen=True)
 class ProjectAnalysis:
     project: ValidatedProject

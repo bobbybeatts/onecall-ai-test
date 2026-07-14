@@ -4,7 +4,7 @@
 
 이 문서는 Phase 2.1~2.8의 `ProjectAnalysis` 이후에 Java/Spring 프로젝트의 의미를 결정론적으로 분석하는 Analyzer V1 구조를 정의한다. 개별 annotation 목록, parser pattern과 테스트 fixture는 각 구현 Phase 문서가 소유한다.
 
-이 문서는 architecture target이다. Phase 2.10의 `JavaSourceFacts`, Phase 2.11의 `RoleAnalysis`, Phase 2.12의 `EndpointAnalysis`는 구현되었으며, 나머지 conceptual model은 아직 public API가 아니다.
+이 문서는 architecture target이다. Phase 2.10의 `JavaSourceFacts`, Phase 2.11의 `RoleAnalysis`, Phase 2.12의 `EndpointAnalysis`, Phase 2.13의 `RepositoryAnalysis`는 구현되었으며, 나머지 conceptual model은 아직 public API가 아니다.
 
 ---
 
@@ -335,38 +335,54 @@ class EndpointAnalysis:
 
 ### Repository와 QueryDSL 결과
 
+Phase 2.13에서 구현된 exact model의 핵심 구조는 다음과 같다. 지원 inheritance, generic 전파, category, relation과 warning의 상세 정책은 `phase-02-13-repository-querydsl-analyzer.md`를 따른다.
+
 ```python
 @dataclass(frozen=True)
 class RepositoryTypeInfo:
     type_id: str
-    patterns: tuple[RepositoryPattern, ...]
+    category: RepositoryCategory
     domain_type: str | None
     id_type: str | None
-    evidence: tuple[SourceReference, ...]
+    source_file: Path
+    declaration_line: int
+    evidence: tuple[RepositoryEvidence, ...]
+    role_evidence: tuple[RoleEvidence, ...]
+    querydsl_evidence: tuple[QueryDslEvidence, ...]
+
+
+@dataclass(frozen=True)
+class RepositoryRelation:
+    relation_id: str
+    interface_type_id: str
+    implementation_type_id: str
+    kinds: tuple[RepositoryRelationKind, ...]
+    source_file: Path
+    declaration_line: int
 
 
 @dataclass(frozen=True)
 class QueryDslInfo:
-    status: DetectionStatus
-    evidence: tuple[SemanticEvidence, ...]
+    status: QueryDslStatus
+    evidence: tuple[QueryDslEvidence, ...]
 
 
 @dataclass(frozen=True)
 class RepositoryAnalysis:
     repositories: tuple[RepositoryTypeInfo, ...]
+    relations: tuple[RepositoryRelation, ...]
     querydsl: QueryDslInfo
     warnings: tuple[str, ...] = ()
 ```
 
-우선 검토할 Repository pattern:
+구현된 Repository category는 다음과 같다.
 
-- Spring Data `Repository`, `CrudRepository`, `PagingAndSortingRepository`, `JpaRepository`
-- custom repository interface와 implementation naming pair
-- `QuerydslPredicateExecutor`
-- `JPAQueryFactory`, QueryDSL `Q` type import/usage
-- `*QueryRepository`, `*RepositoryCustom`, `*RepositoryImpl` 같은 반복 naming evidence
+- Spring Data Repository
+- Custom Repository Interface
+- Repository Implementation
+- Unknown Repository-like Type
 
-QueryDSL은 단순 bool로 표현하지 않는다. source가 없거나 parsing이 partial이면 `NOT_DETECTED`와 `UNKNOWN`을 구분할 수 있어야 한다. build dependency 탐지는 기존 Build Tool Detector 책임이 아니며 별도 승인 없이는 build parser를 확장하지 않는다.
+Spring Data base와 executor, custom base generic substitution, exact Repository annotation, prior role과 naming evidence를 함께 보존한다. QueryDSL은 단순 bool이 아니라 `Detected`, `Not detected`, `Unknown`을 구분하며 executor/support inheritance, Q-type와 `JPAQueryFactory` import/lexical usage provenance를 반환한다. build dependency 탐지는 기존 Build Tool Detector 책임이 아니며 별도 승인 없이는 build parser를 확장하지 않는다.
 
 ### Dependency 결과
 
@@ -741,11 +757,11 @@ Phase 2.9에서는 lexical 또는 AST 채택, library 후보, version과 depende
 - malformed, duplicate, collision과 coverage warning
 - runtime routing과 OpenAPI generation 제외
 
-### Phase 2.13 — Repository and QueryDSL Analyzer
+### Phase 2.13 — Repository and QueryDSL Analyzer — 완료
 
-- Spring Data repository inheritance와 domain/ID type
-- custom repository pair
-- QueryDSL source evidence와 detection status
+- Spring Data와 project-local custom repository inheritance 및 제한적 generic 전파
+- domain/ID type, custom interface/implementation relation과 stable type provenance
+- QueryDSL executor/support, Q-type와 `JPAQueryFactory` evidence 및 detection status
 - DB schema와 query semantic 분석 제외
 
 ### Phase 2.14 — Type Dependency Analyzer

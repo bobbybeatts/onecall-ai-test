@@ -223,11 +223,13 @@ Phase 2.12의 `ApiEndpointInfo`는 HTTP method/path 한 조합을 하나의 stab
 @dataclass(frozen=True)
 class MemoryRepositoryInfo:
     type_id: str
-    patterns: tuple[str, ...]
+    category: str
     domain_type: str | None
     id_type: str | None
     querydsl_evidence: tuple[MemoryEvidence, ...]
 ```
+
+Phase 2.13의 `RepositoryTypeInfo.type_id`는 기존 top-level stable ID를 그대로 사용한다. Phase 3.1 mapper는 category, domain/ID와 repository/querydsl evidence를 portable source reference로 변환하고, `RepositoryRelation`의 custom interface/implementation edge를 dependency 또는 repository relation record로 손실 없이 옮긴다. `QueryDslInfo.status`의 `Unknown`을 evidence 부재로 축약하지 않는다.
 
 #### Dependency
 
@@ -503,7 +505,7 @@ AI Agent는 Memory Bank fact를 다음 용도로 사용할 수 있다.
 
 ## 12. 구현 연결
 
-Phase 2.10~2.16이 Semantic Analysis를 완성한 뒤 Phase 3.1에서 다음을 구현한다.
+Phase 2.10~2.16이 Semantic Analysis를 완성한 뒤 Phase 3.1에서 다음을 구현한다. Phase 2.13까지 source facts, role, endpoint와 repository/QueryDSL component 결과가 구현되었다.
 
 1. exact `MemoryBankInput` model과 schema version 확정
 2. mapper의 path normalization과 ordering

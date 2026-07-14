@@ -28,11 +28,12 @@
 - Phase 2.12 — API Endpoint Analyzer
   - `JavaSourceFacts`의 known type에서 endpoint에 필요한 최소 method mapping fact만 lexical extraction한다.
   - Spring MVC/WebFlux의 normalized HTTP method/path 조합, stable handler ID와 provenance를 반환한다.
+- Phase 2.13 — Repository and QueryDSL Analyzer
+  - repository 전용 inheritance/generic lexical extraction으로 Spring Data와 custom repository 사실을 수집한다.
+  - domain/ID type, custom interface/implementation relation과 provenance-bearing QueryDSL status/evidence를 반환한다.
 
 ### 다음 계획
 
-- Phase 2.13 — Repository and QueryDSL Analyzer
-  - Spring Data/custom Repository와 QueryDSL source evidence를 분석한다.
 - Phase 2.14 — Type Dependency Analyzer
   - project type 간 import와 후속 Phase에서 승인된 hierarchy, annotation, signature dependency를 구성한다.
 - Phase 2.15 — Project Convention Analyzer
