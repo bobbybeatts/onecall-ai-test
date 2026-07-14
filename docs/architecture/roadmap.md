@@ -25,11 +25,12 @@
 - Phase 2.11 — Spring Semantic Role Classifier
   - `JavaSourceFacts`의 exact annotation과 제한적인 structural/convention evidence로 역할 후보를 분류한다.
   - primary role 없이 multiple role, strength, provenance, conflict와 coverage warning을 보존한다.
+- Phase 2.12 — API Endpoint Analyzer
+  - `JavaSourceFacts`의 known type에서 endpoint에 필요한 최소 method mapping fact만 lexical extraction한다.
+  - Spring MVC/WebFlux의 normalized HTTP method/path 조합, stable handler ID와 provenance를 반환한다.
 
 ### 다음 계획
 
-- Phase 2.12 — API Endpoint Analyzer
-  - Spring MVC mapping과 handler 정보를 분석한다.
 - Phase 2.13 — Repository and QueryDSL Analyzer
   - Spring Data/custom Repository와 QueryDSL source evidence를 분석한다.
 - Phase 2.14 — Type Dependency Analyzer

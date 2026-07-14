@@ -192,6 +192,57 @@ class RoleAnalysis:
     warnings: tuple[str, ...] = ()
 
 
+class HttpMethod(StrEnum):
+    ANY = "ANY"
+    GET = "GET"
+    POST = "POST"
+    PUT = "PUT"
+    PATCH = "PATCH"
+    DELETE = "DELETE"
+    HEAD = "HEAD"
+    OPTIONS = "OPTIONS"
+    TRACE = "TRACE"
+
+
+class EndpointMappingScope(StrEnum):
+    TYPE = "Type"
+    METHOD = "Method"
+
+
+class EndpointAnnotationResolution(StrEnum):
+    QUALIFIED = "Qualified"
+    IMPORTED = "Imported"
+
+
+@dataclass(frozen=True)
+class EndpointAnnotationEvidence:
+    annotation_name: str
+    resolution: EndpointAnnotationResolution
+    scope: EndpointMappingScope
+    source_file: Path
+    declaration_line: int
+
+
+@dataclass(frozen=True)
+class ApiEndpointInfo:
+    endpoint_id: str
+    http_method: HttpMethod
+    path: str
+    declaring_type_id: str
+    handler_method_id: str
+    method_name: str
+    source_file: Path
+    declaration_line: int
+    mapping_evidence: tuple[EndpointAnnotationEvidence, ...]
+    controller_evidence: tuple[RoleEvidence, ...]
+
+
+@dataclass(frozen=True)
+class EndpointAnalysis:
+    endpoints: tuple[ApiEndpointInfo, ...]
+    warnings: tuple[str, ...] = ()
+
+
 @dataclass(frozen=True)
 class ProjectAnalysis:
     project: ValidatedProject

@@ -4,7 +4,7 @@
 
 이 문서는 Phase 2.1~2.8의 `ProjectAnalysis` 이후에 Java/Spring 프로젝트의 의미를 결정론적으로 분석하는 Analyzer V1 구조를 정의한다. 개별 annotation 목록, parser pattern과 테스트 fixture는 각 구현 Phase 문서가 소유한다.
 
-이 문서는 architecture target이다. Phase 2.10의 `JavaSourceFacts`와 Phase 2.11의 `RoleAnalysis`는 구현되었으며, 나머지 conceptual model은 아직 public API가 아니다.
+이 문서는 architecture target이다. Phase 2.10의 `JavaSourceFacts`, Phase 2.11의 `RoleAnalysis`, Phase 2.12의 `EndpointAnalysis`는 구현되었으며, 나머지 conceptual model은 아직 public API가 아니다.
 
 ---
 
@@ -282,16 +282,42 @@ class RoleAnalysis:
 
 ### Endpoint 결과
 
+Phase 2.12에서 구현된 exact model은 다음과 같다. mapping annotation, path/method 조합과 partial 정책은 `phase-02-12-api-endpoint-analyzer.md`를 따른다.
+
 ```python
+class HttpMethod(StrEnum):
+    ANY = "ANY"
+    GET = "GET"
+    POST = "POST"
+    PUT = "PUT"
+    PATCH = "PATCH"
+    DELETE = "DELETE"
+    HEAD = "HEAD"
+    OPTIONS = "OPTIONS"
+    TRACE = "TRACE"
+
+
+@dataclass(frozen=True)
+class EndpointAnnotationEvidence:
+    annotation_name: str
+    resolution: EndpointAnnotationResolution
+    scope: EndpointMappingScope
+    source_file: Path
+    declaration_line: int
+
+
 @dataclass(frozen=True)
 class ApiEndpointInfo:
-    handler_type_id: str
+    endpoint_id: str
+    http_method: HttpMethod
+    path: str
+    declaring_type_id: str
     handler_method_id: str
-    http_methods: tuple[str, ...]
-    paths: tuple[str, ...]
-    request_types: tuple[str, ...]
-    response_type: str | None
-    evidence: tuple[SourceReference, ...]
+    method_name: str
+    source_file: Path
+    declaration_line: int
+    mapping_evidence: tuple[EndpointAnnotationEvidence, ...]
+    controller_evidence: tuple[RoleEvidence, ...]
 
 
 @dataclass(frozen=True)
@@ -300,9 +326,11 @@ class EndpointAnalysis:
     warnings: tuple[str, ...] = ()
 ```
 
-- class-level과 method-level mapping을 구분해 수집한 뒤 literal path만 결정론적으로 결합한다.
-- `RequestMapping`, `GetMapping`, `PostMapping`, `PutMapping`, `PatchMapping`, `DeleteMapping`을 구현 Phase에서 우선 검토한다.
-- HTTP method 또는 path를 해석할 수 없으면 확인 가능한 field만 반환하고 warning/coverage에 반영한다.
+- 한 endpoint result는 HTTP method와 normalized path 한 조합이며 복수 값은 Cartesian product의 독립 fact로 보존한다.
+- class-level `RequestMapping`과 method-level `RequestMapping`, `GetMapping`, `PostMapping`, `PutMapping`, `PatchMapping`, `DeleteMapping`을 literal 범위에서 결합한다.
+- handler method ID는 parameter fact가 없으므로 `<type-id>#<method-name>@<line>` 형식이다.
+- mapping annotation이 명확하면 Controller role이 `Unknown`이어도 endpoint를 반환하며, 확인된 Controller evidence는 별도 tuple로 연결한다.
+- HTTP method 또는 path expression을 해석할 수 없으면 확인 가능한 조합만 유지하고 warning/coverage에 반영한다.
 - runtime actuator endpoint, functional routing과 custom composed mapping은 V1 기본 범위가 아니다.
 
 ### Repository와 QueryDSL 결과
@@ -491,12 +519,15 @@ Spring annotation은 별도 최종 silo가 아니라 source fact와 semantic com
 
 ### API Endpoint Analyzer
 
-- Controller role과 mapping annotation fact를 소비한다.
-- known source file과 top-level type span 안에서 mapping method declaration만 분석하며 package와 top-level type을 재판정하지 않는다.
+- `JavaSourceFacts`와 `RoleAnalysis`를 소비한다.
+- 현재 Source Facts에 method annotation/signature와 annotation argument가 없으므로 known source file을 다시 읽어 endpoint에 필요한 최소 lexical fact만 내부 추출한다.
+- known top-level type의 identity와 declaration line을 anchor로 사용하며 package, import와 type identity를 재판정하지 않는다.
 - class-level prefix와 method-level path를 literal 범위에서 결합한다.
-- handler method identity, HTTP method, path와 확인 가능한 request/response type을 반환한다.
+- handler method identity, HTTP method, normalized path와 mapping/Controller provenance를 반환한다.
+- Controller role은 gate가 아니며 mapping annotation이 endpoint 존재의 직접 근거이다.
 - property placeholder나 constant expression은 실행하지 않는다.
 - annotation이 일부만 해석되면 endpoint partial result를 유지한다.
+- 공개 범용 Java Member Facts와 external AST는 만들지 않는다. 둘 이상의 후속 component가 같은 method fact를 실제로 공유할 때 별도 Phase/ADR에서 재평가한다.
 
 ### Repository and QueryDSL Analyzer
 
@@ -701,11 +732,13 @@ Phase 2.9에서는 lexical 또는 AST 채택, library 후보, version과 depende
 - 복수 역할, conflict, coverage warning과 stable provenance
 - API endpoint와 QueryDSL 분석 제외
 
-### Phase 2.12 — API Endpoint Analyzer
+### Phase 2.12 — API Endpoint Analyzer — 완료
 
-- Spring MVC class/method mapping
-- handler method ID와 literal HTTP method/path
-- 확인 가능한 request/response type
+- `JavaSourceFacts + RoleAnalysis` 입력과 endpoint-scoped lexical extraction
+- Spring MVC/WebFlux type/method mapping과 exact annotation resolution
+- `value`, `path`, `method`, 복수 조합과 normalized path
+- stable endpoint/handler ID와 mapping/Controller provenance
+- malformed, duplicate, collision과 coverage warning
 - runtime routing과 OpenAPI generation 제외
 
 ### Phase 2.13 — Repository and QueryDSL Analyzer

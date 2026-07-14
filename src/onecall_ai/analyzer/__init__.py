@@ -2,17 +2,24 @@
 
 from onecall_ai.analyzer.build_parser import parse_build_metadata
 from onecall_ai.analyzer.detector import detect_build_tool
+from onecall_ai.analyzer.endpoint_analyzer import analyze_api_endpoints
 from onecall_ai.analyzer.exceptions import ProjectValidationError
 from onecall_ai.analyzer.framework_detector import detect_framework
 from onecall_ai.analyzer.java_source_facts import analyze_java_source_facts
 from onecall_ai.analyzer.java_version_detector import detect_java_version
 from onecall_ai.analyzer.models import (
+    ApiEndpointInfo,
     BuildInfo,
     BuildMetadata,
     BuildTool,
+    EndpointAnalysis,
+    EndpointAnnotationEvidence,
+    EndpointAnnotationResolution,
+    EndpointMappingScope,
     EvidenceStrength,
     FrameworkInfo,
     FrameworkType,
+    HttpMethod,
     JavaAnnotationInfo,
     JavaFileAnalysisStatus,
     JavaFileFacts,
@@ -41,12 +48,18 @@ from onecall_ai.analyzer.source_scanner import scan_java_sources
 from onecall_ai.analyzer.validator import validate_project
 
 __all__ = [
+    "ApiEndpointInfo",
     "BuildInfo",
     "BuildMetadata",
     "BuildTool",
     "EvidenceStrength",
+    "EndpointAnalysis",
+    "EndpointAnnotationEvidence",
+    "EndpointAnnotationResolution",
+    "EndpointMappingScope",
     "FrameworkInfo",
     "FrameworkType",
+    "HttpMethod",
     "JavaAnnotationInfo",
     "JavaFileAnalysisStatus",
     "JavaFileFacts",
@@ -68,6 +81,7 @@ __all__ = [
     "SemanticRole",
     "TypeRoleInfo",
     "ValidatedProject",
+    "analyze_api_endpoints",
     "analyze_java_source_facts",
     "analyze_packages",
     "analyze_project",

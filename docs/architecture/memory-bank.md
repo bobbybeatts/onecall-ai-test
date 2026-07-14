@@ -215,6 +215,8 @@ class MemoryEndpointInfo:
     evidence: tuple[MemoryEvidence, ...]
 ```
 
+Phase 2.12의 `ApiEndpointInfo`는 HTTP method/path 한 조합을 하나의 stable endpoint fact로 반환한다. Phase 3.1 mapper는 이를 그대로 portable path로 변환하거나 동일 handler 기준으로 결정론적으로 grouping할 수 있지만, 분석되지 않은 request/response type을 임의로 채우지 않는다.
+
 #### Repository
 
 ```python
