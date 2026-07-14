@@ -195,6 +195,10 @@ Phase 2.10에서는 외부 AST dependency를 추가하지 않았다. 후속 Phas
 
 각 Phase는 앞 단계의 immutable 결과를 소비하고 source discovery나 이미 추출한 fact를 재수행하지 않는다. 상세 책임과 exclusions는 구현 전 전용 Phase 문서에서 확정한다.
 
+Phase 2.14의 승인된 구현 범위는 compilation-unit import와 direct
+`extends`/`implements` fact이다. 이 설계 문서의 annotation/signature dependency
+방향은 이번 Phase에 포함되지 않았으며 후속 명시적 scope가 있을 때 재검토한다.
+
 ---
 
 ## YAGNI

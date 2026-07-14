@@ -39,7 +39,7 @@ input path
 
 `onecall_ai.analyzer.service`가 호출 순서와 warning 합산을 소유한다. `onecall_ai.cli.analyze`는 Service를 한 번 호출하고 `ProjectAnalysis`를 렌더링한다.
 
-Phase 2.10~2.13은 기존 Service와 `ProjectAnalysis`를 변경하지 않는 독립적인 Semantic Analysis component이다.
+Phase 2.10~2.14는 기존 Service와 `ProjectAnalysis`를 변경하지 않는 독립적인 Semantic Analysis component이다.
 
 ```text
 JavaSourceInfo + PackageAnalysis
@@ -50,6 +50,8 @@ JavaSourceInfo + PackageAnalysis
 JavaSourceFacts + RoleAnalysis
   ├→ API Endpoint Analyzer → EndpointAnalysis
   └→ Repository and QueryDSL Analyzer → RepositoryAnalysis
+JavaSourceFacts
+  └→ Type Dependency Analyzer → TypeDependencyAnalysis
 ```
 
 ## 구현된 컴포넌트
@@ -67,6 +69,7 @@ JavaSourceFacts + RoleAnalysis
 | Spring Semantic Role Classifier | `onecall_ai.analyzer.role_classifier` | `JavaSourceFacts` | `RoleAnalysis` | exact annotation과 제한적 structural/convention evidence로 역할 후보 분류 |
 | API Endpoint Analyzer | `onecall_ai.analyzer.endpoint_analyzer` | `JavaSourceFacts`, `RoleAnalysis` | `EndpointAnalysis` | known type의 Spring mapping annotation에서 HTTP method/path와 handler provenance 추출 |
 | Repository and QueryDSL Analyzer | `onecall_ai.analyzer.repository_analyzer` | `JavaSourceFacts`, `RoleAnalysis` | `RepositoryAnalysis` | bounded inheritance/generic lexical extraction으로 Spring Data/custom repository, implementation relation과 QueryDSL evidence 추출 |
+| Type Dependency Analyzer | `onecall_ai.analyzer.type_dependency_analyzer` | `JavaSourceFacts` | `TypeDependencyAnalysis` | compilation-unit import와 direct extends/implements reference의 project/external/unresolved dependency fact 추출 |
 | Analyzer Service | `onecall_ai.analyzer.service` | 사용자 경로 | `ProjectAnalysis` | Phase 2.1~2.8 호출 orchestration과 warning 합산 |
 | CLI Adapter | `onecall_ai.cli.analyze` | CLI argument | terminal output/exit code | analyzer 호출, 사용자 오류 변환, presentation |
 | Domain Models | `onecall_ai.analyzer.models` | 분석 결과 | frozen result models | immutable analyzer 계약 소유 |
@@ -86,6 +89,7 @@ JavaSourceFacts + RoleAnalysis
 - `docs/phase/phase-02-11-spring-semantic-role-classifier.md`
 - `docs/phase/phase-02-12-api-endpoint-analyzer.md`
 - `docs/phase/phase-02-13-repository-querydsl-analyzer.md`
+- `docs/phase/phase-02-14-type-dependency-analyzer.md`
 
 ## 책임 경계
 
@@ -97,6 +101,7 @@ JavaSourceFacts + RoleAnalysis
 - Spring Semantic Role Classifier는 `JavaSourceFacts`만 소비하고 source를 읽거나 package, type과 annotation fact를 다시 parsing하지 않는다.
 - API Endpoint Analyzer는 `JavaSourceFacts`가 지정한 file과 known top-level type만 사용한다. endpoint에 필요한 type/method mapping argument와 handler 이름만 lexical extraction하며 source discovery, package/type identity 재판정과 범용 member parsing을 수행하지 않는다.
 - Repository and QueryDSL Analyzer는 `JavaSourceFacts`가 지정한 file과 known top-level type만 사용한다. repository inheritance/generic과 QueryDSL marker에 필요한 범위만 lexical extraction하며 RoleAnalysis를 gate로 사용하거나 method/query semantic을 분석하지 않는다.
+- Type Dependency Analyzer는 `JavaSourceFacts`의 import와 known top-level declaration header만 사용한다. direct extends/implements target 외 generic argument, annotation, member/body, role와 runtime 관계를 분석하지 않는다.
 - Build Tool을 입력받는 컴포넌트는 Build Tool을 다시 판정하지 않는다.
 - 한 Detector는 다른 Detector의 기술 판정을 복제하지 않는다.
 - Service는 component의 결과를 동일 객체로 조합하고 내부 정책을 복제하지 않는다.
@@ -106,11 +111,11 @@ JavaSourceFacts + RoleAnalysis
 
 ## 다음 확장 지점
 
-Phase 2.9는 현재 pipeline 뒤의 Semantic Analysis architecture를 설계했고 Phase 2.10~2.13은 `JavaSourceFacts`, `RoleAnalysis`, `EndpointAnalysis`, `RepositoryAnalysis` 독립 component를 구현했다. Phase 2.1~2.8 Service pipeline과 `ProjectAnalysis`는 변경하지 않는다.
+Phase 2.9는 현재 pipeline 뒤의 Semantic Analysis architecture를 설계했고 Phase 2.10~2.14는 `JavaSourceFacts`, `RoleAnalysis`, `EndpointAnalysis`, `RepositoryAnalysis`, `TypeDependencyAnalysis` 독립 component를 구현했다. Phase 2.1~2.8 Service pipeline과 `ProjectAnalysis`는 변경하지 않는다.
 
 ```text
 ProjectAnalysis + JavaSourceFacts + RoleAnalysis
-    + EndpointAnalysis + RepositoryAnalysis
+    + EndpointAnalysis + RepositoryAnalysis + TypeDependencyAnalysis
   → future Semantic Analysis components
   → SemanticAnalysis
 
@@ -118,7 +123,7 @@ ProjectAnalysis + SemanticAnalysis
   → future MemoryBankInput
 ```
 
-Phase 2.14 이후 component는 `JavaSourceFacts`, `RoleAnalysis`, `EndpointAnalysis`, `RepositoryAnalysis`와 필요한 선행 결과를 소비하고 이미 확정된 source discovery, package/type identity, role, endpoint와 repository 결과를 반복 판정하지 않는다. 상세 component dependency와 결과 모델은 `docs/architecture/semantic-analysis.md`, Memory Bank 경계는 `docs/architecture/memory-bank.md`를 따른다.
+Phase 2.15 이후 component는 `JavaSourceFacts`, `RoleAnalysis`, `EndpointAnalysis`, `RepositoryAnalysis`, `TypeDependencyAnalysis`와 필요한 선행 결과를 소비하고 이미 확정된 source discovery, package/type identity, role, endpoint, repository와 dependency 결과를 반복 판정하지 않는다. 상세 component dependency와 결과 모델은 `docs/architecture/semantic-analysis.md`, Memory Bank 경계는 `docs/architecture/memory-bank.md`를 따른다.
 
 ## 변경 규칙
 

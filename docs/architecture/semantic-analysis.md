@@ -4,7 +4,7 @@
 
 이 문서는 Phase 2.1~2.8의 `ProjectAnalysis` 이후에 Java/Spring 프로젝트의 의미를 결정론적으로 분석하는 Analyzer V1 구조를 정의한다. 개별 annotation 목록, parser pattern과 테스트 fixture는 각 구현 Phase 문서가 소유한다.
 
-이 문서는 architecture target이다. Phase 2.10의 `JavaSourceFacts`, Phase 2.11의 `RoleAnalysis`, Phase 2.12의 `EndpointAnalysis`, Phase 2.13의 `RepositoryAnalysis`는 구현되었으며, 나머지 conceptual model은 아직 public API가 아니다.
+이 문서는 architecture target이다. Phase 2.10의 `JavaSourceFacts`, Phase 2.11의 `RoleAnalysis`, Phase 2.12의 `EndpointAnalysis`, Phase 2.13의 `RepositoryAnalysis`, Phase 2.14의 `TypeDependencyAnalysis`는 구현되었으며, 나머지 conceptual model은 아직 public API가 아니다.
 
 ---
 
@@ -386,32 +386,40 @@ Spring Data base와 executor, custom base generic substitution, exact Repository
 
 ### Dependency 결과
 
+Phase 2.14에서 구현된 exact model은 다음과 같다. 이번 구현 범위는 import와 direct hierarchy이며 상세 resolution과 partial 정책은 `phase-02-14-type-dependency-analyzer.md`를 따른다.
+
 ```python
 @dataclass(frozen=True)
-class TypeDependency:
-    source_type_id: str
-    target_type_id: str
-    kind: DependencyKind
-    resolution: ReferenceResolution
-    evidence: tuple[SourceReference, ...]
+class TypeDependencyEvidence:
+    source_file: Path
+    declaration_line: int
+    reference_name: str
 
 
 @dataclass(frozen=True)
-class DependencyAnalysis:
-    edges: tuple[TypeDependency, ...]
-    unresolved_references: tuple[UnresolvedReference, ...]
+class TypeDependency:
+    dependency_id: str
+    source_type_id: str
+    target_type_id: str | None
+    target_name: str
+    kind: TypeDependencyKind
+    resolution: TypeReferenceResolution
+    evidence: tuple[TypeDependencyEvidence, ...]
+
+
+@dataclass(frozen=True)
+class TypeDependencyAnalysis:
+    dependencies: tuple[TypeDependency, ...]
     warnings: tuple[str, ...] = ()
 ```
 
-V1의 권장 dependency kind:
+구현된 dependency kind:
 
 - `IMPORT`
 - `EXTENDS`
 - `IMPLEMENTS`
-- `ANNOTATION`
-- endpoint signature에서 확인한 `PARAMETER_TYPE`, `RETURN_TYPE`
 
-project 내부 type으로 안정적으로 해석된 reference만 내부 graph edge로 만든다. wildcard import, 같은 simple name 충돌, 외부 library type은 임의로 project type에 연결하지 않는다. method call과 runtime bean dependency는 V1 graph에 포함하지 않는다.
+모든 fact는 `Project`, `External`, `Unresolved` resolution을 명시한다. project 내부 type으로 하나만 안정적으로 해석된 reference에만 `target_type_id`를 부여한다. wildcard import, 같은 simple name 충돌과 simple external hierarchy는 임의로 project type에 연결하지 않는다. Annotation과 endpoint signature dependency는 이번 승인 범위에 포함하지 않으며 필요 시 별도 Phase에서 입력 계약을 다시 확정한다. method call과 runtime bean dependency는 V1 graph에 포함하지 않는다.
 
 ### Convention 결과
 
@@ -555,9 +563,10 @@ Spring annotation은 별도 최종 silo가 아니라 source fact와 semantic com
 
 ### Type Dependency Analyzer
 
-- project type index를 기준으로 reference를 resolve한다.
-- import와 direct hierarchy부터 시작하고 annotation/endpoint signature edge를 점진적으로 추가한다.
-- external reference와 unresolved reference를 내부 edge와 분리한다.
+- `JavaSourceFacts`의 project type index를 기준으로 reference를 resolve한다.
+- import와 direct extends/implements만 수집한다.
+- project, external, unresolved reference를 한 immutable fact model에서 명시적으로 구분한다.
+- generic argument, annotation과 endpoint signature reference는 분석하지 않는다.
 - call graph나 DI runtime graph를 만들지 않는다.
 
 ### Project Convention Analyzer
@@ -764,10 +773,11 @@ Phase 2.9에서는 lexical 또는 AST 채택, library 후보, version과 depende
 - QueryDSL executor/support, Q-type와 `JPAQueryFactory` evidence 및 detection status
 - DB schema와 query semantic 분석 제외
 
-### Phase 2.14 — Type Dependency Analyzer
+### Phase 2.14 — Type Dependency Analyzer — 완료
 
-- project type index 기반 import/hierarchy/annotation/signature edge
-- unresolved/external reference 분리
+- project type index 기반 compilation-unit import와 direct hierarchy fact
+- project/external/unresolved resolution, stable dependency ID와 provenance
+- generic argument, annotation/signature/member/body reference 제외
 - method call/DI runtime graph 제외
 
 ### Phase 2.15 — Project Convention Analyzer

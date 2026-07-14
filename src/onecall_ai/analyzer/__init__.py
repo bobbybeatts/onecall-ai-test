@@ -49,6 +49,11 @@ from onecall_ai.analyzer.models import (
     RoleEvidence,
     RoleEvidenceKind,
     SemanticRole,
+    TypeDependency,
+    TypeDependencyAnalysis,
+    TypeDependencyEvidence,
+    TypeDependencyKind,
+    TypeReferenceResolution,
     TypeRoleInfo,
     ValidatedProject,
 )
@@ -57,6 +62,9 @@ from onecall_ai.analyzer.repository_analyzer import analyze_repositories
 from onecall_ai.analyzer.role_classifier import classify_spring_roles
 from onecall_ai.analyzer.service import analyze_project
 from onecall_ai.analyzer.source_scanner import scan_java_sources
+from onecall_ai.analyzer.type_dependency_analyzer import (
+    analyze_type_dependencies,
+)
 from onecall_ai.analyzer.validator import validate_project
 
 __all__ = [
@@ -102,6 +110,11 @@ __all__ = [
     "RoleEvidence",
     "RoleEvidenceKind",
     "SemanticRole",
+    "TypeDependency",
+    "TypeDependencyAnalysis",
+    "TypeDependencyEvidence",
+    "TypeDependencyKind",
+    "TypeReferenceResolution",
     "TypeRoleInfo",
     "ValidatedProject",
     "analyze_api_endpoints",
@@ -109,6 +122,7 @@ __all__ = [
     "analyze_packages",
     "analyze_project",
     "analyze_repositories",
+    "analyze_type_dependencies",
     "classify_spring_roles",
     "detect_build_tool",
     "detect_framework",

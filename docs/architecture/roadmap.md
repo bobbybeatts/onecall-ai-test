@@ -31,11 +31,12 @@
 - Phase 2.13 — Repository and QueryDSL Analyzer
   - repository 전용 inheritance/generic lexical extraction으로 Spring Data와 custom repository 사실을 수집한다.
   - domain/ID type, custom interface/implementation relation과 provenance-bearing QueryDSL status/evidence를 반환한다.
+- Phase 2.14 — Type Dependency Analyzer
+  - `JavaSourceFacts`의 compilation-unit import와 direct extends/implements target을 수집한다.
+  - project/external/unresolved reference, stable dependency ID와 source provenance를 반환한다.
 
 ### 다음 계획
 
-- Phase 2.14 — Type Dependency Analyzer
-  - project type 간 import와 후속 Phase에서 승인된 hierarchy, annotation, signature dependency를 구성한다.
 - Phase 2.15 — Project Convention Analyzer
   - package layout, naming과 반복 가능한 source convention을 추출한다.
 - Phase 2.16 — Semantic Analysis Service

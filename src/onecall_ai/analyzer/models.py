@@ -333,6 +333,42 @@ class RepositoryAnalysis:
     warnings: tuple[str, ...] = ()
 
 
+class TypeDependencyKind(StrEnum):
+    IMPORT = "Import"
+    EXTENDS = "Extends"
+    IMPLEMENTS = "Implements"
+
+
+class TypeReferenceResolution(StrEnum):
+    PROJECT = "Project"
+    EXTERNAL = "External"
+    UNRESOLVED = "Unresolved"
+
+
+@dataclass(frozen=True)
+class TypeDependencyEvidence:
+    source_file: Path
+    declaration_line: int
+    reference_name: str
+
+
+@dataclass(frozen=True)
+class TypeDependency:
+    dependency_id: str
+    source_type_id: str
+    target_type_id: str | None
+    target_name: str
+    kind: TypeDependencyKind
+    resolution: TypeReferenceResolution
+    evidence: tuple[TypeDependencyEvidence, ...]
+
+
+@dataclass(frozen=True)
+class TypeDependencyAnalysis:
+    dependencies: tuple[TypeDependency, ...]
+    warnings: tuple[str, ...] = ()
+
+
 @dataclass(frozen=True)
 class ProjectAnalysis:
     project: ValidatedProject

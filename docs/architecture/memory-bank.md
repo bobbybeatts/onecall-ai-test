@@ -242,6 +242,8 @@ class MemoryDependencyInfo:
     evidence: tuple[MemoryEvidence, ...]
 ```
 
+Phase 2.14의 `TypeDependency` 중 `Project` resolution은 위 internal dependency로 직접 mapping할 수 있다. `External`과 `Unresolved`는 `target_type_id`를 임의 생성하지 않고 target spelling, resolution과 evidence를 analysis-quality/reference boundary에 보존한다. Import fact는 실제 identifier 사용을 증명하지 않으므로 renderer도 사용 관계로 표현하지 않는다.
+
 #### Convention
 
 ```python
