@@ -22,11 +22,12 @@
 - Phase 2.10 — Java Source Facts / Top-Level Type Analyzer
   - `JavaSourceInfo`와 `PackageAnalysis`에서 import, top-level type, modifier와 annotation fact를 추출한다.
   - lexical masking과 depth tracking으로 deterministic provenance와 file status를 반환한다.
+- Phase 2.11 — Spring Semantic Role Classifier
+  - `JavaSourceFacts`의 exact annotation과 제한적인 structural/convention evidence로 역할 후보를 분류한다.
+  - primary role 없이 multiple role, strength, provenance, conflict와 coverage warning을 보존한다.
 
 ### 다음 계획
 
-- Phase 2.11 — Spring Semantic Role Classifier
-  - Controller, Service, Repository, Entity, DTO, Configuration, Exception 역할을 근거와 함께 분류한다.
 - Phase 2.12 — API Endpoint Analyzer
   - Spring MVC mapping과 handler 정보를 분석한다.
 - Phase 2.13 — Repository and QueryDSL Analyzer

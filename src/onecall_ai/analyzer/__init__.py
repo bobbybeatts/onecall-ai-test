@@ -10,6 +10,7 @@ from onecall_ai.analyzer.models import (
     BuildInfo,
     BuildMetadata,
     BuildTool,
+    EvidenceStrength,
     FrameworkInfo,
     FrameworkType,
     JavaAnnotationInfo,
@@ -26,9 +27,15 @@ from onecall_ai.analyzer.models import (
     JavaVersionSource,
     PackageAnalysis,
     ProjectAnalysis,
+    RoleAnalysis,
+    RoleEvidence,
+    RoleEvidenceKind,
+    SemanticRole,
+    TypeRoleInfo,
     ValidatedProject,
 )
 from onecall_ai.analyzer.package_analyzer import analyze_packages
+from onecall_ai.analyzer.role_classifier import classify_spring_roles
 from onecall_ai.analyzer.service import analyze_project
 from onecall_ai.analyzer.source_scanner import scan_java_sources
 from onecall_ai.analyzer.validator import validate_project
@@ -37,6 +44,7 @@ __all__ = [
     "BuildInfo",
     "BuildMetadata",
     "BuildTool",
+    "EvidenceStrength",
     "FrameworkInfo",
     "FrameworkType",
     "JavaAnnotationInfo",
@@ -54,10 +62,16 @@ __all__ = [
     "PackageAnalysis",
     "ProjectAnalysis",
     "ProjectValidationError",
+    "RoleAnalysis",
+    "RoleEvidence",
+    "RoleEvidenceKind",
+    "SemanticRole",
+    "TypeRoleInfo",
     "ValidatedProject",
     "analyze_java_source_facts",
     "analyze_packages",
     "analyze_project",
+    "classify_spring_roles",
     "detect_build_tool",
     "detect_framework",
     "detect_java_version",

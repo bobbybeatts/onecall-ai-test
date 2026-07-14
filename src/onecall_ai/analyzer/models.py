@@ -141,6 +141,57 @@ class JavaSourceFacts:
     warnings: tuple[str, ...] = ()
 
 
+class SemanticRole(StrEnum):
+    CONTROLLER = "Controller"
+    SERVICE = "Service"
+    REPOSITORY = "Repository"
+    ENTITY = "Entity"
+    DTO = "DTO"
+    CONFIGURATION = "Configuration"
+    EXCEPTION = "Exception"
+    COMPONENT = "Component"
+    UNKNOWN = "Unknown"
+
+
+class EvidenceStrength(StrEnum):
+    EXPLICIT = "Explicit"
+    STRUCTURAL = "Structural"
+    CONVENTION = "Convention"
+
+
+class RoleEvidenceKind(StrEnum):
+    QUALIFIED_ANNOTATION = "Qualified annotation"
+    IMPORTED_ANNOTATION = "Imported annotation"
+    TYPE_KIND = "Type kind"
+    PACKAGE_NAME = "Package convention"
+    TYPE_NAME = "Type name convention"
+
+
+@dataclass(frozen=True)
+class RoleEvidence:
+    role: SemanticRole
+    kind: RoleEvidenceKind
+    value: str
+    strength: EvidenceStrength
+    source_file: Path
+    declaration_line: int
+
+
+@dataclass(frozen=True)
+class TypeRoleInfo:
+    type_id: str
+    source_file: Path
+    declaration_line: int
+    roles: tuple[SemanticRole, ...]
+    evidence: tuple[RoleEvidence, ...]
+
+
+@dataclass(frozen=True)
+class RoleAnalysis:
+    types: tuple[TypeRoleInfo, ...]
+    warnings: tuple[str, ...] = ()
+
+
 @dataclass(frozen=True)
 class ProjectAnalysis:
     project: ValidatedProject

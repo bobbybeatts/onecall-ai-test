@@ -39,12 +39,14 @@ input path
 
 `onecall_ai.analyzer.service`가 호출 순서와 warning 합산을 소유한다. `onecall_ai.cli.analyze`는 Service를 한 번 호출하고 `ProjectAnalysis`를 렌더링한다.
 
-Phase 2.10은 기존 Service와 `ProjectAnalysis`를 변경하지 않는 독립적인 Semantic Analysis component이다.
+Phase 2.10과 2.11은 기존 Service와 `ProjectAnalysis`를 변경하지 않는 독립적인 Semantic Analysis component이다.
 
 ```text
 JavaSourceInfo + PackageAnalysis
   → Java Source Facts Analyzer
   → JavaSourceFacts
+      → Spring Semantic Role Classifier
+      → RoleAnalysis
 ```
 
 ## 구현된 컴포넌트
@@ -59,6 +61,7 @@ JavaSourceInfo + PackageAnalysis
 | Java Source Scanner | `onecall_ai.analyzer.source_scanner` | `ValidatedProject` | `JavaSourceInfo` | 지원 source root와 Java source file discovery |
 | Package Analyzer | `onecall_ai.analyzer.package_analyzer` | `JavaSourceInfo` | `PackageAnalysis` | package 선언 추출, package별 source file grouping과 경로 정합성 확인 |
 | Java Source Facts Analyzer | `onecall_ai.analyzer.java_source_facts` | `JavaSourceInfo`, `PackageAnalysis` | `JavaSourceFacts` | import와 top-level type의 객관적 lexical fact 및 provenance 추출 |
+| Spring Semantic Role Classifier | `onecall_ai.analyzer.role_classifier` | `JavaSourceFacts` | `RoleAnalysis` | exact annotation과 제한적 structural/convention evidence로 역할 후보 분류 |
 | Analyzer Service | `onecall_ai.analyzer.service` | 사용자 경로 | `ProjectAnalysis` | Phase 2.1~2.8 호출 orchestration과 warning 합산 |
 | CLI Adapter | `onecall_ai.cli.analyze` | CLI argument | terminal output/exit code | analyzer 호출, 사용자 오류 변환, presentation |
 | Domain Models | `onecall_ai.analyzer.models` | 분석 결과 | frozen result models | immutable analyzer 계약 소유 |
@@ -75,6 +78,7 @@ JavaSourceInfo + PackageAnalysis
 - `docs/phase/phase-02-8-package-analyzer.md`
 - `docs/phase/phase-02-9-semantic-analysis-architecture.md`
 - `docs/phase/phase-02-10-java-source-facts.md`
+- `docs/phase/phase-02-11-spring-semantic-role-classifier.md`
 
 ## 책임 경계
 
@@ -83,6 +87,7 @@ JavaSourceInfo + PackageAnalysis
 - Scanner는 문서화된 source root만 탐색하고 파일 역할이나 package를 판정하지 않는다.
 - Package Analyzer는 `JavaSourceInfo.source_files`만 읽고 source root나 file을 다시 탐색하지 않는다.
 - Java Source Facts Analyzer는 Scanner와 Package 결과를 소비하고 package parsing, 역할 분류와 nested/member 분석을 수행하지 않는다.
+- Spring Semantic Role Classifier는 `JavaSourceFacts`만 소비하고 source를 읽거나 package, type과 annotation fact를 다시 parsing하지 않는다.
 - Build Tool을 입력받는 컴포넌트는 Build Tool을 다시 판정하지 않는다.
 - 한 Detector는 다른 Detector의 기술 판정을 복제하지 않는다.
 - Service는 component의 결과를 동일 객체로 조합하고 내부 정책을 복제하지 않는다.
@@ -92,10 +97,10 @@ JavaSourceInfo + PackageAnalysis
 
 ## 다음 확장 지점
 
-Phase 2.9는 현재 pipeline 뒤의 Semantic Analysis architecture를 설계했고 Phase 2.10은 첫 독립 component인 `JavaSourceFacts`를 구현했다. Phase 2.1~2.8 Service pipeline과 public API는 변경하지 않는다.
+Phase 2.9는 현재 pipeline 뒤의 Semantic Analysis architecture를 설계했고 Phase 2.10과 2.11은 `JavaSourceFacts`와 `RoleAnalysis` 독립 component를 구현했다. Phase 2.1~2.8 Service pipeline과 public API는 변경하지 않는다.
 
 ```text
-ProjectAnalysis + JavaSourceFacts
+ProjectAnalysis + JavaSourceFacts + RoleAnalysis
   → future Semantic Analysis components
   → SemanticAnalysis
 
@@ -103,7 +108,7 @@ ProjectAnalysis + SemanticAnalysis
   → future MemoryBankInput
 ```
 
-Phase 2.11 이후 component는 `JavaSourceFacts`와 필요한 선행 결과를 소비하고 source discovery, package parsing과 top-level fact extraction을 반복하지 않는다. 상세 component dependency와 결과 모델은 `docs/architecture/semantic-analysis.md`, Memory Bank 경계는 `docs/architecture/memory-bank.md`를 따른다.
+Phase 2.12 이후 component는 `JavaSourceFacts`, `RoleAnalysis`와 필요한 선행 결과를 소비하고 source discovery, package parsing, top-level fact extraction과 role classification을 반복하지 않는다. 상세 component dependency와 결과 모델은 `docs/architecture/semantic-analysis.md`, Memory Bank 경계는 `docs/architecture/memory-bank.md`를 따른다.
 
 ## 변경 규칙
 

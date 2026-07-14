@@ -4,7 +4,7 @@
 
 이 문서는 Phase 2.1~2.8의 `ProjectAnalysis` 이후에 Java/Spring 프로젝트의 의미를 결정론적으로 분석하는 Analyzer V1 구조를 정의한다. 개별 annotation 목록, parser pattern과 테스트 fixture는 각 구현 Phase 문서가 소유한다.
 
-이 문서는 architecture target이다. 여기에 제시된 conceptual model은 아직 구현된 public API가 아니다.
+이 문서는 architecture target이다. Phase 2.10의 `JavaSourceFacts`와 Phase 2.11의 `RoleAnalysis`는 구현되었으며, 나머지 conceptual model은 아직 public API가 아니다.
 
 ---
 
@@ -230,18 +230,24 @@ class SourceReference:
 
 ### Role 결과
 
+Phase 2.11에서 구현된 exact model은 다음과 같다. annotation 목록과 세부 우선순위는 `phase-02-11-spring-semantic-role-classifier.md`를 따른다.
+
 ```python
 @dataclass(frozen=True)
 class RoleEvidence:
+    role: SemanticRole
     kind: RoleEvidenceKind
     value: str
     strength: EvidenceStrength
-    source: SourceReference
+    source_file: Path
+    declaration_line: int
 
 
 @dataclass(frozen=True)
 class TypeRoleInfo:
     type_id: str
+    source_file: Path
+    declaration_line: int
     roles: tuple[SemanticRole, ...]
     evidence: tuple[RoleEvidence, ...]
 
@@ -252,7 +258,7 @@ class RoleAnalysis:
     warnings: tuple[str, ...] = ()
 ```
 
-권장 `SemanticRole`:
+구현된 `SemanticRole`:
 
 - `CONTROLLER`
 - `SERVICE`
@@ -261,13 +267,15 @@ class RoleAnalysis:
 - `DTO`
 - `CONFIGURATION`
 - `EXCEPTION`
+- `COMPONENT`
+- `UNKNOWN`
 
-분류되지 않은 type은 빈 `roles`로 표현한다. 하나의 type은 여러 역할을 가질 수 있으며 Analyzer가 근거 없이 하나의 primary role을 강제하지 않는다.
+분류되지 않은 type은 `UNKNOWN`을 단독으로 가진다. 하나의 type은 여러 역할을 가질 수 있으며 Classifier가 근거 없이 하나의 primary role을 강제하지 않는다.
 
-권장 evidence strength:
+구현된 evidence strength:
 
 1. `EXPLICIT`: 명확히 해석된 annotation
-2. `STRUCTURAL`: inheritance, implemented interface 또는 type kind
+2. `STRUCTURAL`: 현재 fact 범위에서 기존 후보를 보강하는 type kind
 3. `CONVENTION`: package segment나 type name pattern
 
 숫자 confidence percentage는 사용하지 않는다. 같은 입력에 대한 strength와 evidence가 항상 동일해야 한다.
@@ -447,30 +455,29 @@ class SemanticAnalysis:
 입력:
 
 - Java Source Facts
-- Package Analysis
-- FrameworkInfo
 
 책임:
 
-- annotation, modifier, type kind와 package/name evidence를 역할별로 평가
+- exact annotation, 제한적 type kind와 package/name evidence를 역할별로 평가
 - evidence와 strength를 보존
 - 여러 역할과 충돌을 결정론적으로 반환
 
-Framework가 `Unknown`이어도 Spring annotation fact가 명확하면 분석할 수 있다. 단, Framework Detector의 값을 재작성하지 않는다.
+Classifier는 `PackageAnalysis`와 `FrameworkInfo`를 별도로 받지 않는다. package와 import는 `JavaSourceFacts`의 provenance를 사용하며 Framework Detector의 값을 읽거나 재작성하지 않는다.
 
 대표 evidence:
 
 | Role | Explicit/Structural evidence | Convention fallback |
 |---|---|---|
 | Controller | `@RestController`, `@Controller` | controller package/name |
-| Service | `@Service` | service/usecase package/name |
+| Service | `@Service` | service package/name |
 | Repository | `@Repository` | repository package/name |
-| Entity | `@Entity`, `@MappedSuperclass`, `@Embeddable` | entity/domain package/name |
-| DTO | record/data carrier shape when supported | dto/request/response package/name |
-| Configuration | `@Configuration`, `@ConfigurationProperties` | config package/name |
-| Exception | 확인 가능한 exception annotation evidence | exception suffix/package |
+| Entity | `@Entity`, `@Table` | entity package/name |
+| DTO | convention 후보에 대한 record 보강 | dto/request/response package/name |
+| Configuration | `@Configuration` | config package/name |
+| Exception | 현재 explicit evidence 없음 | exception suffix/package |
+| Component | `@Component` | component package/name |
 
-구체적인 annotation resolution과 role precedence는 Phase 2.11에서 확정한다.
+정확한 FQN 또는 exact non-wildcard import만 explicit evidence로 인정한다. simple-name-only, wildcard, custom meta-annotation은 임의 해석하지 않는다. 구체적인 annotation 목록, role precedence와 warning 정책은 Phase 2.11 문서가 소유한다.
 
 ### Spring Annotation Analyzer
 
@@ -685,11 +692,13 @@ Phase 2.9에서는 lexical 또는 AST 채택, library 후보, version과 depende
 - lexical masking, token과 brace/parenthesis depth의 최소 범위
 - 역할, endpoint, repository 판정 제외
 
-### Phase 2.11 — Spring Semantic Role Classifier
+### Phase 2.11 — Spring Semantic Role Classifier — 완료
 
-- Spring/Jakarta annotation resolution
-- Controller, Service, Repository, Entity, DTO, Configuration, Exception role
+- `JavaSourceFacts` 단일 입력과 source 무재파싱
+- exact Spring/JPA annotation resolution
+- Controller, Service, Repository, Entity, DTO, Configuration, Exception, Component와 Unknown role
 - explicit/structural/convention evidence와 strength
+- 복수 역할, conflict, coverage warning과 stable provenance
 - API endpoint와 QueryDSL 분석 제외
 
 ### Phase 2.12 — API Endpoint Analyzer
